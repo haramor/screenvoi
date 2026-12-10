@@ -1,0 +1,9 @@
+model	condition	split	tasks	attempted	completed	norm_regret	ci95_low	ci95_high	failed	output_truncated	zero_turn_timeouts	harness_source
+Qwen3-8B	none	eval_test300	323	323	322	0.675139	0.578297	0.805419	1	1	0	e1f0d134
+Qwen3-8B	none	eval_hard200	200	200	195	1.100524	0.864834	1.389798	5	5	0	e1f0d134
+Qwen3-8B	learned_feedback_r3	eval_test300	323	323	323	0.211922	0.124239	0.342866	0	0	0	e9387354
+Qwen3-8B	learned_feedback_r3	eval_hard200	200	200	194	0.741167	0.514331	1.040093	6	6	0	e9387354
+Qwen3-8B	learned_nofeedback_r3	eval_test300	323	323	322	0.307217	0.182551	0.473495	1	1	0	e1f0d134
+Qwen3-8B	learned_nofeedback_r3	eval_hard200	200	163	159					4	0	e1f0d134
+Qwen3-14B	learned_feedback_r3	eval_test300	323	323	323	0.067129	0.046189	0.092922	0	0	0	e9387354
+Qwen3-14B	learned_feedback_r3	eval_hard200	200	200	199	0.381035	0.281097	0.532569	1	1	0	e9387354

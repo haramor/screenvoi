@@ -1,0 +1,5 @@
+model	condition	split	tasks	norm_regret	ci95_low	ci95_high	failed	output_truncated	zero_turn_timeouts
+Qwen3-8B	researcher	eval_test300	323	0.612982	0.511506	0.740559	0	0	0
+Qwen3-8B	researcher	eval_hard200	200	0.934045	0.686685	1.236578	4	4	0
+Qwen3-14B	researcher	eval_test300	323	0.204853	0.154094	0.262541	0	0	0
+Qwen3-14B	researcher	eval_hard200	200	0.551038	0.471290	0.633952	0	0	0

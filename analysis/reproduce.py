@@ -1,4 +1,4 @@
-"""Regenerate every result table and paper figure from the bundled episode logs (no API calls).
+"""Regenerate the result tables and paper figures from the bundled episode logs (no API calls).
 
 Usage (from the repository root, after `make logs` has unpacked logs/*.tar.xz):
   python analysis/reproduce.py              # score the logs, then draw the figures
@@ -25,7 +25,6 @@ SECTIONS = ",".join(f"ablation_agent_specific__s{k}" for k in range(1, 6))
 # (name, list of commands, output file for their concatenated stdout or None)
 SCORING = [
     ("skill_grid_v2b", [["analysis/skill_grid_all_models.py", "--harness", "v2b", "--out-stem", "results/skill_grid_v2b"]], None),
-    ("skill_grid_all", [["analysis/skill_grid_all_models.py", "--harness", "all", "--out-stem", "results/skill_grid_all"]], None),
     ("skill_grid_mean", [["analysis/skill_grid_mean.py", "--out-stem", "results/skill_grid_mean"]], None),
     ("baselines", [["analysis/baselines_hard200.py"]], "results/baselines_hard200.txt"),
     ("python_tool_usage", [["analysis/python_tool_usage.py", "--out", "results/python_tool_usage.txt"]], None),
