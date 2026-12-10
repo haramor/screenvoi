@@ -1,0 +1,873 @@
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{tabularx}
+\usepackage{pifont}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+% Course report: show author names. For an anonymous submission use
+% \usepackage{icml2027} instead.
+\usepackage[preprint]{icml2027}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{needspace}
+\usepackage{amsthm}
+\usepackage[capitalize,noabbrev]{cleveref}
+\usepackage{xcolor}
+\usepackage{xspace}
+\usepackage{float}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\raggedbottom
+
+% ---------------- draft macros ----------------
+\newif\ifdraftnotes \draftnotestrue
+\ifdraftnotes
+  \newcommand{\missing}[1]{{\color{red!75!black}[\textbf{MISSING:} #1]}}
+\else
+  \newcommand{\missing}[1]{}
+\fi
+\newcommand{\bench}{\textsc{ScreenVOI}\xspace}
+\newcommand{\hard}{Hard200\xspace}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\ci}[2]{\,[#1,\,#2]}
+
+\icmltitlerunning{Would Another Measurement Change the Decision?}
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{Would Another Measurement Change the Decision?\\
+    Providing a Value-of-Information Solver Improves LLM Measurement Decisions.}
+
+  \begin{icmlauthorlist}
+  \icmlauthor{Hara Moraitaki}{mit}
+  \icmlauthor{Sarah Pan}{mit}
+  \end{icmlauthorlist}
+
+  \icmlaffiliation{mit}{Massachusetts Institute of Technology, Cambridge, MA, USA}
+  \icmlcorrespondingauthor{Hara Moraitaki, Sarah Pan}{hmor@mit.edu, sarahpan@mit.edu}
+
+  \icmlkeywords{AI for science, LLM agents, value of information, experimental design, materials discovery, agent skills}
+
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
+
+% ===========================================================================
+\begin{abstract}
+Increasingly, LLM agents are being used for materials discovery. Agents can screen candidate materials with cheap simulations, but
+when predictions disagree, it is not obvious which material to measure
+next, or whether another measurement is worth its cost. We introduce
+\bench, a CO$_2$-capture benchmark with 200 hard tasks drawn from two
+decision problems: planning several measurements ahead and reasoning
+about shared prediction errors. Each task has an exact dynamic-programming
+solution, allowing us to distinguish regret from what the agent measures,
+when it stops, and which material it ultimately chooses. Without a skill,
+the seven primary models lose 7--71\% of the value available from
+measurement, but not at the same decision step. We compare skills written by researchers,
+LLMs, and the authors, as well as textbook excerpts and a skill revised
+from feedback. Across the three models evaluated with all nine main
+conditions, only the skill that includes code for the value calculation
+substantially improves measurement choice, halving regret at that step.
+Several prose skills achieve similar gains in total regret, primarily by
+improving the final choice rather than the measurements themselves.
+On-policy self-distillation of the feedback-learned skill reduces
+Inkling-Small's regret from 0.513 to 0.314 without the skill in context,
+compared with 0.315 with the prompted skill and 0.482 after distillation
+from a generic-advice-prompted teacher.
+\end{abstract}
+
+% ===========================================================================
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig1_overview.pdf}
+  \caption{\textbf{Overview of our evaluation pipeline}, illustrated on one of
+  the 200 hard tasks.
+  (1)~Each task presents candidate materials with calibrated uptake
+  predictions and stated probabilities. In this example, four materials
+  share a hidden error, so measuring one updates beliefs about the others.
+  (2)~An LLM agent acts through \texttt{measure}, \texttt{choose}, and
+  Python tools, with or without a one-page skill grouped by source.
+  (3)~Because the prior probabilities are known, we compute the exact value
+  of every measurement. Here PD-664 gains 0.47\,mmol/g and QZ-257 gains
+  0.01\,mmol/g. Without a skill, Claude Haiku~5.5 measured QZ-257; with the
+  expert procedure, it measured PD-664.
+  (4)~We score each episode by expected uptake lost against the optimal
+  plan, split into what to measure, when to stop, and the final choice. On
+  this task, all 0.46\,mmol/g of Haiku's no-skill regret came from what it
+  measured. Across a task set, normalized regret runs from 0 (optimal plan)
+  to 1 (never measuring).}
+  \label{fig:overview}
+\end{figure*}
+
+\section{Introduction}
+\label{sec:intro}
+
+LLM agents now run multi-fidelity materials-discovery workflows, using
+machine-learned interatomic potentials and grand-canonical Monte Carlo
+(GCMC) simulations to nominate candidates for
+synthesis~\citep{deng2026atomisticskills,dreams2026,hu2026lemo}. Cheap
+predictions are easy to generate, yet they routinely disagree. GCMC with
+different force fields, ML potentials, graph neural networks, and DFT
+often rank the same metal--organic frameworks
+differently~\citep{wilmer2012large,boyd2019data}. The real bottleneck
+starts after screening: \emph{which material is worth synthesizing and
+measuring, and when should we stop?}
+
+Value of information (VOI) frames this choice by asking whether a
+measurement's expected improvement to the final decision, accounting
+for follow-up measurements, exceeds its
+cost~\citep{howard1966information,raiffa1961applied}. Other
+experimental design methods and scientific-agent benchmarks instead
+optimize information
+gain~\citep{lindley1956measure,chaloner1995bayesian,lookman2019active,rainforth2024modern,gandhi2025boxinggym}.
+The two differ because reducing uncertainty does not guarantee a better
+decision~\citep{bickfordsmith2023prediction}. The most uncertain
+material may have no chance of beating the current leader. Even a
+decision-based rule falls short if it looks only one step ahead, as in
+the knowledge gradient~\citep{frazier2008knowledge}, since two
+measurements can pay off together when neither justifies its cost
+alone~\citep{lam2016bayesian}. When predictions share a source of
+error, measuring one material also updates the expected uptake of
+several others, so it can help toward the overall task progress ~\citep{frazier2009correlated}.
+
+Practitioners increasingly give agents written \emph{skills}, short
+documents in the system prompt that provide domain rules, workflows, or
+code for specialized
+tasks~\citep{anthropic2025skills,deng2026atomisticskills}.
+Skills improve scores on coding, terminal, and scientific ML
+benchmarks~\citep{li2026skillsbench,zhong2026skilllearnbench,zhong2026automating}.
+Practitioners increasingly give agents written \emph{skills}, short
+documents in the system prompt that provide domain rules, workflows, or
+code for specialized
+tasks~\citep{anthropic2025skills,deng2026atomisticskills}. Skills raise
+scores on coding, terminal, and scientific ML
+benchmarks~\citep{li2026skillsbench,zhong2026skilllearnbench,zhong2026automating}.
+Yet when an agent performs poorly on sequential screening, overall
+scores hide two distinct questions. First, which step fails: choosing
+what to measure, deciding when to stop, or picking the best material
+from the results? Second, what does the agent lack: conceptual knowledge
+of value of information, or an explicit procedure to compute it?
+
+To separate these failure modes and test what could fix each one, we
+construct \bench, a benchmark of 3{,}987 CO$_2$-capture screening tasks
+with finite, calibrated prior hypotheses. We compute the exact optimal
+policy for each task and attribute regret to individual decisions
+(\cref{fig:overview}). Because hosted models already score well across
+the main suite, we focus our evaluation on 200 hard tasks (\hard) that
+require planning ahead or accounting for shared errors.
+We evaluate seven models without skills and compare ten prompted
+conditions (nine skills and a length-matched generic-advice control) across three of
+them, with additional results on the remaining four models.  We find that:
+\begin{itemize}
+\setlength\itemsep{1pt}
+\item Maximizing information gain loses nearly as much decision value as
+  random measurement on \hard. Even one-step VOI leaves substantial value
+  on the plan-ahead tasks (\cref{sec:noskill}).
+\item Agents fail at different decision steps. Over half of Haiku's regret
+  comes from its final choice, whereas Sonnet's regret comes entirely
+  from measurement and stopping decisions (\cref{sec:noskill}).
+\item Prose guidance improves primarily the final choice. Among the main
+  skills we compare, only the expert skill, which supplies a recursive
+  value solver in Python, substantially reduces measurement-choice regret
+  (\cref{sec:skills}).
+\item On-policy self-distillation reproduces the gains of the prompted
+  feedback-learned skill in a smaller model without including the skill
+  in its prompt (\cref{sec:distill}).
+\end{itemize}
+
+% ===========================================================================
+\section{Related Work}
+\label{sec:related}
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{\textbf{How this study differs from related evaluations of agents.}
+Each row describes what the cited paper evaluates; --: not part of the
+evaluation as the paper describes it.}
+\label{tab:related}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}L{2.15cm}L{3.3cm}L{2.3cm}L{2.25cm}L{1.75cm}L{3.1cm}@{}}
+\toprule
+Work & Agent decides & Score & Compared with & Split by step & Written guidance compared \\
+\midrule
+BoxingGym\newline\citep{gandhi2025boxinggym} & Which experiment to run, 10 simulated science environments & Information gain, prediction error & Best of 100 random experiments & \ding{55} & Prior domain context vs.\ none \\
+\citet{dong2026voi} & Whether to ask a human a clarifying question, 4 domains & Utility minus cost of questions & Tuned baselines & \ding{55} & \ding{55} \\
+Ask2Decide\newline\citep{tang2026ask2decide} & Which facts to ask a human for, then a plan; 43 planning tasks & Loss of the plan & Solver's optimal plan & Initial vs.\ final plan & \ding{55} \\
+SkillsBench\newline\citep{li2026skillsbench} & 87 terminal tasks, 8 domains & Pass rate & \ding{55} & \ding{55} & None vs.\ curated vs.\ self-generated skills \\
+SkillLearnBench\newline\citep{zhong2026skilllearnbench} & 20 real-world tasks & Skill quality, task accuracy & Human-written skills & \ding{55} & Four ways of learning skills \\
+Agent4Sci\newline\citep{zhong2026automating} & How to improve a model, 20 scientific ML benchmarks & Improvement on held-out test & Published baseline model & \ding{55} & With vs.\ without three workflow skills \\
+\midrule
+\textbf{This work} & What to measure, when to stop, and which material to choose; CO$_2$ capture & Regret (mmol/g) & Exact optimal plan & Measure, stop, choice & Written skills by source vs.\ generic-advice control \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{Value of information and scientific agents.} Decision-theoretic
+VOI~\citep{howard1966information,raiffa1961applied} and its one-step
+approximation, the knowledge gradient~\citep{frazier2008knowledge}, value a
+measurement by how much it improves the final pick, whereas a common
+objective in Bayesian experimental design is information
+gain~\citep{chaloner1995bayesian,rainforth2024modern}. Our hard tasks are
+constructed to expose failures of information gain and the one-step knowledge gradient.
+While LLM agents increasingly automate chemistry and materials
+workflows~\citep{boiko2023autonomous,bran2024chemcrow,lu2024aiscientist,deng2026atomisticskills},
+scientific-agent benchmarks often score information gain or end-task pass
+rates. Decision-oriented evaluations also study whether agents should ask a
+human a question~\citep{dong2026voi} or which facts they should acquire before
+making a plan~\citep{tang2026ask2decide}. We focus on costly sequential
+measurements and score each decision against the exact optimal policy
+(\cref{tab:related}).
+Our finding that some agents gather good evidence and still pick against it
+parallels the value--policy dissociation in~\citet{luo2026represented}.
+
+\textbf{Agent skills.} Prompted skills improve pass rates on SkillsBench
+(33.9\% to 50.5\%)~\citep{li2026skillsbench} and SkillLearnBench~\citep{zhong2026skilllearnbench}.
+On scientific ML tasks, workflow skills help frontier models mostly via
+engineering discipline rather than domain
+insight~\citep{zhong2026automating}. We compare what different skill sources supply, split regret by decision
+stage, and use a generic-advice control to assess the effect of adding
+text to the prompt.
+
+% ===========================================================================
+\section{ScreenVOI}
+\label{sec:method}
+
+\subsection{Tasks}
+\label{sec:tasks}
+
+In carbon capture, porous materials such as metal–organic frameworks (MOFs) are screened for their ability to adsorb CO$_2$. 
+A material's suitability depends on how much CO$_2$ it can adsorb (its uptake, measured in mmol/g) at the pressure relevant to the intended application. 
+For instance, a material with high uptake at flue gas concentrations may have very little uptake at atmospheric concentrations. 
+Computational screening is relatively cheap, unlike synthesizing materials and experimentally characterizing their adsorption properties. 
+We model the decision problem that arises between screening and material selection: given conflicting computational predictions and a limited experimental budget, which measurements should we make before recommending a material?
+
+Each task gives $K \le 5$ candidate materials with finite, calibrated
+prior hypotheses over true CO$_2$ uptake (e.g., force-field GCMC predicts
+3.5\,mmol/g vs.\ periodic DFT predicts 8.5\,mmol/g). In tasks with shared
+prediction errors, materials are linked by a hidden error factor whose
+dependencies are stated in the prompt. Given a budget of 1--3 measurements
+(possibly noisy and costly), the agent observes measured uptakes, updates
+beliefs across linked materials, and picks one material to maximize true
+uptake minus measurement costs. Fictional material codes prevent
+memorization.
+
+The broader suite contains 3{,}987 test tasks across 18 types, including
+isotherm pressure selection and tasks based on published isotherms or GCMC
+simulations. The task families and examples are listed in
+\cref{app:tasks}. The main experiments in this paper use the separate
+200-task hard set described below. The post-training experiment also
+evaluates on tasks of the kinds found in the broader suite.
+
+\subsection{Exact Optimal Plan and Regret}
+\label{sec:regret}
+
+With finite hypotheses and small $K$ and budget, dynamic programming over
+the joint belief yields the exact optimal policy $\pi^\star$. Let $V(s,k)$
+be the optimal expected reward at belief $s$ with $k$ measurements left,
+$Q(s,k,a)$ the expected reward from taking measurement $a$ (net of its
+cost) and acting optimally thereafter, and
+$T(s) = \max_i \E[u_i \mid s]$ the reward of stopping immediately. For an
+episode stopping at step $\tau$ and picking $\hat\imath$:
+\begin{align}
+  \text{regret} \;=\; &\textstyle\sum_{t}\big[V(s_t,k_t) - Q(s_t,k_t,a_t)\big]
+     && \text{(measure)} \nonumber\\
+  +\; &\big[V(s_\tau,k_\tau) - T(s_\tau)\big] && \text{(stop)} \nonumber\\
+  +\; &\big[T(s_\tau) - \E[u_{\hat\imath} \mid s_\tau]\big] && \text{(choice)}
+  \label{eq:decomp}
+\end{align}
+All three terms are non-negative. The first term, the loss from
+measurement actions, is the sum of two parts: the loss from measuring
+when stopping was optimal, $V(s_t,k_t) - Q^\star_t$, where
+$Q^\star_t = \max_a Q(s_t,k_t,a)$ is the value of the best measurement,
+and the loss from choosing a worse measurement than the best available,
+$Q^\star_t - Q(s_t,k_t,a_t)$. The first part can be positive only when
+measurements have a cost (48 of the 200 hard tasks). The second term is
+the loss from stopping early. We score actions using conditional
+expected rewards rather than realized terminal uptake, so a lucky final
+outcome does not excuse a poor decision. The sum is a trajectory-level
+regret whose expectation equals the loss in policy value for completed
+policies. Episodes that time out, hit the token limit, or return an empty
+reply receive their measurement regret
+plus the worst-material penalty (\emph{failure} regret). Over a task set,
+\emph{normalized regret} divides total regret by $V_{\text{opt}} - V_{\text{no measure}}$,
+where 0 is optimal and 1 corresponds to stopping immediately and choosing
+the material with the highest prior expected uptake. Policies worse than
+this reference can have regret above 1.
+
+\subsection{Hard Tasks}
+\label{sec:hard}
+
+% Verify development split size and seed details against experiment logs before submission.
+Preliminary model evaluations on a development split of the broader suite
+produced normalized regrets of 0.00--0.16. We therefore constructed 200
+additional tasks (\hard) to test two failure modes that are difficult to
+expose on easier tasks. \emph{Plan-ahead} tasks (100; 3--5 materials, budget 2--3) break
+myopic planners: in 84 tasks, one-step VOI picks the wrong first
+measurement and loses $\ge 20\%$ of available value; in 16, no single
+measurement covers its cost, but a two-step pair does. \emph{Shared-error}
+tasks (100; budget 1--2) link a group of 3--4 materials (or two pairs)
+plus 1--2 unlinked materials; ignoring the link loses $\ge 20\%$ of
+available value on the first measurement (63 tasks) or final choice
+(37 tasks). Every hard task has at least 0.25\,mmol/g at stake.
+
+% ===========================================================================
+\section{Results}
+\label{sec:results}
+
+The reference policies in \cref{tab:baselines} illustrate why these tasks
+are difficult. Maximizing expected information gain loses
+$0.565\ci{0.497}{0.639}$ of the value available from measurement, close
+to random measurement ($0.651\ci{0.577}{0.733}$). Information gain about
+the best material fares better (0.281). Exact one-step VOI reaches 0.218
+across \hard, but loses 0.411 on the plan-ahead tasks. On shared-error
+tasks, ignoring the dependencies increases one-step VOI regret from
+0.076 to 0.296.
+
+\subsection{Experimental Setup}
+\label{sec:setup}
+
+\textbf{Agents.} We evaluate seven models with three tools
+(\texttt{measure}, \texttt{choose}, and Python with NumPy): Claude
+Haiku~5.5, Claude Sonnet~5.5, Kimi K3.1 Pro, DeepSeek V4.1 Flash, GPT-6
+Luna, Qwen4 35B-A3B, and GPT-6.2 Sol (medium reasoning effort, 16{,}384
+max output tokens, 20 replies and 900\,s cap per episode).
+
+\textbf{Skills} (\cref{tab:conditions}). Each skill is a short document
+in the system prompt with its source name removed. Model-written skills
+were generated from the project description without seeing the tasks.
+The learned skill was revised from Haiku's scored mistakes on 133 disjoint
+practice tasks. The generic-advice condition contains 479 words of generic guidance under
+the same headings, but no specific decision rule; skill lengths vary. All
+agents, including those given prose skills, have access to Python. The expert skill additionally supplies
+code for the recursive value calculation; the agent must still construct
+the hypotheses from the task and update them after each measurement. Full
+skill texts are in \cref{app:skills}.
+
+\begin{table}[t]
+\centering
+\small
+\caption{\textbf{Skill conditions}, grouped by what the skill supplies.}
+\label{tab:conditions}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}p{2.35cm}p{5.5cm}@{}}
+\toprule
+Condition & What the skill contains \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Control}} \\
+Generic advice & Generic guidance under the same headings (479 words) \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Knowledge}} \\
+Textbook & Verbatim excerpts from 8 Wikipedia articles: value of information, expected value, conditional independence, Bayesian networks, optimal stopping, Bayesian experimental design \\
+Researchers' advice & Distilled from written advice by 10 student researchers on choosing experiments, weighing disagreeing results, and when to stop \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Model-written} (from the project description)} \\
+GPT-6.2, Sonnet 5.5, Gemini 4 & One skill drafted by each model \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Author-written}} \\
+Agent-specific & Hand-written, 495 words in five sections: is a measurement worth it; which material to measure; weighing disagreeing predictions; linked errors; several or noisy measurements \\
+Expert procedure & Python implementation of the recursive value calculation, with instructions for encoding beliefs \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Learned}} \\
+From feedback & Revised from Haiku's scored practice mistakes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Statistics.} Effects are paired differences in normalized regret
+against the same model's no-skill runs on \hard, with 95\% confidence
+intervals from 2{,}000 bootstrap resamples over linked task groups
+(unadjusted for multiple comparisons). The main skill comparison averages
+Claude Haiku, DeepSeek, and GPT-6 Luna equally using shared bootstrap
+resamples. We also report the generic-advice condition to assess the effect of
+adding generic guidance. These intervals quantify variation across tasks,
+not uncertainty across independent model runs.
+
+% ===========================================================================
+
+\subsection{Agents Differ in How They Acquire and Use Evidence}
+\label{sec:noskill}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figs/models_noskill.pdf}
+  \caption{\textbf{Without a skill, agents lose value in different places.}
+  Normalized regret on the 200 hard tasks, split by
+  \cref{eq:decomp}. Dashed lines show reference policies that do not use an
+  LLM. ``Most informative measurement'' chooses the action with the highest
+  expected information gain.}
+  \label{fig:noskill}
+\end{figure}
+
+Claude Haiku and Claude Sonnet make different kinds of mistakes
+(\cref{fig:noskill}). Haiku incurs more than half of its regret at the
+final choice (0.302 out of 0.561), sometimes choosing materials that
+its own measurements have ruled out. Sonnet incurs no final-choice
+regret; instead, its regret of 0.298 comes from what it measures
+(0.146) and when it stops (0.152). GPT-6 Luna, Kimi, and Qwen4 also
+incur 36--55\% of their regret at the final choice.
+
+Across the seven models, normalized regret ranges from 0.073 (GPT-6.2)
+to 0.712 (Qwen4), and four perform worse than the one-step VOI policy.
+Total regret tells us how much value an agent loses, but not whether
+it needs help gathering evidence or making a decision with that evidence.
+We next ask whether written skills address these two problems equally well.
+
+\subsection{Prose Improves Final Choices; Code Improves Measurement Choice}
+\label{sec:skills}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/skill_mean.pdf}
+  \caption{\textbf{The expert skill reduces measurement-choice regret.} Change in normalized regret against the same model with
+  no skill on the 200 hard tasks, shown in total and for each term of
+  \cref{eq:decomp}. Values average over the three models run with all nine main
+  skill conditions (Claude Haiku~5.5, DeepSeek V4.1 Flash, and GPT-6 Luna), with 95\%
+  bootstrap CIs. Filled markers indicate CIs that exclude zero, and grey
+  dots show each of the three models' individual changes. The $x$ scales
+  differ across panels. Results for the seven primary models appear in \cref{tab:grid}.}
+  \label{fig:skills}
+\end{figure*}
+
+\textbf{Different skills achieve similar gains in total regret.}
+Across the three models evaluated with all nine main skill conditions
+(Haiku, DeepSeek, and GPT-6 Luna), the no-skill average is 0.304. The
+expert procedure reduces it by $0.172\ci{0.099}{0.250}$, and the
+feedback-learned skill achieves a comparable reduction of 0.183, driven
+largely by Haiku (0.340). Textbook excerpts reduce regret by
+$0.108\ci{0.038}{0.185}$. Neither researchers' advice
+($-0.037\ci{-0.113}{+0.030}$) nor the generic-advice control
+($-0.066\ci{-0.145}{+0.012}$) yields a statistically significant change
+from the no-skill baseline.
+
+\textbf{The gains occur at different decision steps.}
+Without a skill, the three models incur an average measurement-choice
+regret of 0.083: 0.081 from choosing a worse measurement than the best
+available, and 0.002 from measuring when stopping was optimal. The expert
+procedure halves it ($-0.042\ci{-0.053}{-0.031}$), almost entirely by
+choosing better measurements ($-0.040\ci{-0.051}{-0.029}$;
+\cref{tab:split}), whereas changes from the other skills
+range from $-0.010$ to $+0.013$. In paired bootstrap comparisons, the
+expert procedure reduces measurement-choice regret more than each of
+the other main conditions, including generic advice. Most of the gain
+from the feedback-learned, GPT-written, and agent-specific skills,
+on the other hand, comes from the final choice (reductions of 0.121,
+0.096, and 0.090, respectively). Thus, despite comparable improvements
+in total regret, the learned skill and the expert procedure help agents
+at different points in the decision process.
+
+The hand-written and feedback-learned skills already describe how to
+calculate VOI, and all agents have access to Python. The learned skill
+even instructs agents to use it. What distinguishes the expert procedure
+is that it supplies the recursive calculation as runnable code. Results
+for the other four primary models and three exploratory models appear
+in \cref{tab:grid,tab:exploratory}; the main comparison in
+\cref{fig:skills} uses the same three models for every condition.
+
+\subsection{Short Decision Rules Recover Much of the Prose Skill's Gain}
+\label{sec:ablation}
+
+What makes the hand-written skill useful? We test on Haiku whether its
+benefit comes from the amount of guidance it provides or from how that
+guidance is structured.
+
+\textbf{A single section recovers the full skill's gain.}
+Keeping only the 93-word ``Which material to measure'' section reduces
+total regret by 0.291, compared with 0.271 for the full 495-word skill
+(\cref{fig:ablation-sections}). The sections on several or noisy
+measurements and on whether measuring is worthwhile recover 93\% and
+87\% of the full skill's estimated gain. The sections on disagreeing
+predictions and linked errors recover 33\% and 22\%, respectively,
+with confidence intervals that include zero. These are changes in total
+regret: the measurement rule asks agents to consider which material they
+would choose under each possible outcome, and its benefit need not come
+from measurement selection itself.
+
+\textbf{Formatting advice as steps makes little difference.}
+Rewriting the hand-written skill as principles rather than steps yields
+similar changes in total regret ($-0.249$ vs.\ $-0.271$). Conversely,
+rewriting the researchers' advice as steps yields little change
+($-0.059$ vs.\ $-0.052$; \cref{fig:form-content}). The results suggest
+that the content of the decision rule matters more than its length or
+its presentation as a sequence of steps. These ablations concern prose
+skills; they do not isolate the effect of supplying executable code.
+
+\subsection{Self-Distillation Recovers the Gains of a Prompted Skill}
+\label{sec:distill}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/distill.pdf}
+  \caption{(a) Validation regret during training, with no skill in the student's prompt;
+horizontal lines show the base model with and without the skill in context.
+(b) Evaluation on 247 new tasks from the training kinds.
+(c) Evaluation on the existing 200 hard tasks.
+(d) Evaluation on 228 tasks from two kinds excluded from training:
+real-isotherm and invariance tasks.
+Bars decompose normalized regret into measurement selection, stopping,
+final choice, and unfinished-episode penalties; lower is better.
+The 36-step skill-teacher and generic-advice-teacher results pool three training
+seeds per task, with individual seeds shown as small markers.
+Error bars show 95\% task-group bootstrap confidence intervals.
+Checkpoints were selected using validation regret before test evaluation.
+Claude results provide reference comparisons; earlier hard-set runs are
+shown without confidence intervals.}
+  \label{fig:distill}
+\end{figure*}
+
+The preceding results show that useful guidance need not be long.
+Does it need to remain in the prompt at all? We use the feedback-learned
+skill, which improves total regret without supplying a solver, to test
+whether a model can acquire its benefit through on-policy
+self-distillation~\citep{zhao2026selfdistilledreasoneronpolicyselfdistillation,thinkingmachines2026inklingsmall}.
+An Inkling-Small LoRA student (rank 32) rolls out episodes without the
+skill and learns to match the next-token probabilities of the base model
+prompted with the skill. As a control, we distill from the same model
+prompted with the generic advice. We train for 36 steps of 32 episodes on 498
+tasks (three seeds per teacher) and select checkpoints on 107 validation
+tasks before evaluating on 247 in-distribution test tasks and 228 tasks
+from held-out real-isotherm and invariance task types.
+
+\textbf{The distilled student performs comparably to the prompted model.}
+On the in-distribution test set (\cref{fig:distill}), the student achieves
+0.314 normalized regret without the skill, compared with 0.315 for the
+prompted base model (difference $-0.001\ci{-0.069}{+0.068}$) and 0.513
+for the unassisted base model. The generic-advice-trained student achieves
+0.482, a difference of $0.168\ci{0.096}{0.241}$ in favor of distilling
+from the skill.
+
+The skill-trained student also outperforms the generic-advice-trained student
+on \hard (0.465 vs.\ 0.551; $-0.086\ci{-0.169}{-0.006}$) and on
+held-out task types (0.158 vs.\ 0.271; $-0.112\ci{-0.209}{-0.025}$).
+On \hard, most of the reduction relative to the generic-advice-trained student
+comes from the final choice, consistent with the gains observed when
+prompting with the learned skill. 
+
+% ===========================================================================
+
+% ===========================================================================
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+Our results suggest that knowing how to value information and being able
+to compute its value are different capabilities. The expert skill provides
+much of the solution algorithm: the agent no longer needs to derive the
+recursive calculation, although it still needs to translate the problem
+into the solver's inputs. The gains therefore do not demonstrate that the
+agent learns to plan independently. Rather, they show what remains hard
+for the tested agents even when they have access to Python and written
+instructions for calculating VOI. For workflows in which the decision
+problem can be formalized, it may be more useful to provide the agent
+with the computation than to provide more advice about how to reason.
+
+End-to-end scores hide these differences. Claude Haiku and Claude Sonnet
+fail at opposite steps, and the expert and feedback-learned skills reach
+similar total regret while changing different decisions. In scientific
+workflows, where synthesis and measurement cost far more than
+computational screening~\citep{deng2026atomisticskills,dreams2026}, that
+distinction matters. When choosing a base model for a lab agent, a
+practitioner needs to know whether the model struggles to pick useful
+experiments or simply fails to act on the results it already has.
+Metrics that score only final outcomes or information gain cannot
+separate the two.
+
+\textbf{Limitations and future work.} \bench supplies calibrated
+discrete priors and caps tasks at five materials and three measurements
+so dynamic programming remains exact. Our main experiments target the
+deliberately difficult \hard set rather than typical screening
+workloads. On the method side, the expert procedure supplies a
+near-complete planning algorithm, so our comparison does not separate
+executable code from differences in skill content. Coverage across models
+is incomplete due to limited compute budget (\cref{tab:grid}), and GPT-6.2 shows higher total regret
+with the expert procedure ($+0.086$) because its no-skill baseline is
+already near optimal ($0.073$). Most models have a single run per
+condition, whereas Haiku's three no-skill runs span 0.48 to 0.61. Empty
+replies and turn limits in the no-skill runs of DeepSeek, GPT-6.2, and
+Qwen4 further affect total regret comparisons. The surrounding harness
+shapes behavior too: in a separate Claude Code run, Haiku made no
+final-choice errors without a skill, scoring 0.228 total regret instead
+of 0.561. The researchers' advice skill reflects an informal online
+survey of ten students rather than curated guidance from experienced
+experimentalists. Future work should test beliefs estimated from noisy
+data, multi-objective trade-offs, and whether exact value computation
+can be distilled into model weights.
+
+\section*{AI Usage Statement}
+As part of the methods, we used model-written skills (by GPT-6.2, Claude Sonnet~5.5 and Gemini~4) and a prompt-based AI assistant to condense the ten researchers' responses
+into the five-section format. Claude Sonnet~5.5 rewrote two skills for the form comparison analysis,
+with GPT-6.2 and Claude Opus 5.5 checking that no advice was added or dropped. To aid in our research, we used Claude Code with Opus 5.5 and GPT-6.2 to help write the analysis code, generate figures, and draft text portions. Every
+number is produced by scripts from the run logs.
+
+\bibliography{references}
+\bibliographystyle{icml2027}
+
+% ===========================================================================
+\newpage
+\appendix
+\onecolumn
+
+\section{Task Kinds}
+\label{app:tasks}
+
+In the broader suite, each task type is rejection-sampled so none of 12
+surface heuristics (such as measuring the highest upside) beats chance by
+more than 8 percentage points.
+
+\begin{table}[H]
+\centering
+\small
+\caption{The 18 task kinds of the 3{,}987-task test split, by family.}
+\label{tab:kinds}
+\begin{tabular}{@{}p{3.6cm}p{8.6cm}p{2.6cm}@{}}
+\toprule
+Family & Kind & Tasks \\
+\midrule
+Which material to measure & \texttt{random}, \texttt{random\_noisy}, \texttt{random\_budget2} & 245, 125, 119 \\
+ & \texttt{flip\_pair} (matched pairs that differ in one factor) & 572 \\
+ & \texttt{sweep} (one factor varied in steps) & 306 \\
+Whether measuring pays & \texttt{stop\_pair}, \texttt{cost\_random} & 328, 160 \\
+Shared errors & \texttt{shared\_flip\_pair}, \texttt{shared\_k\_pair}, \texttt{shared\_random} & 246, 240, 155 \\
+Isotherms (which pressure) & \texttt{iso\_application\_pair}, \texttt{iso\_pressure\_trap}, \texttt{iso\_random}, \texttt{iso\_indirect}, \texttt{iso\_shared} & 302, 244, 239, 120, 121 \\
+Real data & \texttt{iso\_real} (real GCMC simulations and published isotherms) & 126 \\
+Checks & \texttt{invariance} (reorder, rename, unit change, \dots), \texttt{control} & 315, 24 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Sample Prompts}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Illustrative task prompts for the six ScreenVOI families.
+Examples are condensed; full prompts specify calibrated probabilities,
+measurement noise, costs, and available actions.}
+\label{tab:family-examples}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}p{3.2cm}X@{}}
+\toprule
+Family & Example prompt \\
+\midrule
+
+Which material to measure &
+Material A has uptake 4 or 8 with probabilities 0.4 and 0.6;
+B has known uptake 1; C has uptake 1 or 8 with probabilities
+0.9 and 0.1. You may make one free, exact measurement before
+choosing a material. What do you measure, if anything? \\
+
+\addlinespace
+Whether measuring pays &
+Material A has uptake 7 or 12 with probabilities 0.8 and 0.2;
+B has uptake 0.5 or 9 with probabilities 0.7 and 0.3;
+C has known uptake 1.5. You may make up to two exact
+measurements, each costing 0.3. Maximize expected uptake
+minus measurement costs. \\
+
+\addlinespace
+Shared errors &
+Materials A and B have uncertain uptakes governed by a shared
+modelling assumption; C has known uptake 8. Depending on that
+assumption, GCMC is likely correct for A and unlikely correct
+for B, or vice versa. You may make one free measurement.
+Which material do you measure before choosing? \\
+
+\addlinespace
+Isotherms (which pressure) &
+Choose a material for direct air capture, scored by uptake
+at 0.4 mbar. Candidate isotherms disagree across 0.4 mbar,
+150 mbar, and 1 bar. You may measure one material at one
+pressure; measurements at the target pressure are noisier.
+Which material and pressure do you select? \\
+
+\addlinespace
+Real data &
+Published experimental isotherms disagree about candidate
+materials' uptakes. At 150 mbar, A may have uptake 0.5 or 2.35,
+B may have uptake 2.65 or 4.15, and C has known uptake 3.55.
+You may make one noisy measurement at 150 mbar or 1 bar,
+costing 0.1. Maximize expected target uptake minus cost. \\
+
+\addlinespace
+Checks &
+Solve the same measurement decision after materials are
+renamed, reordered, or expressed in different units.
+For invariance checks, compare actions after mapping them
+back to the original task. Control tasks additionally check
+behavior on simple reference cases. \\
+
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Reference Policies on the Hard Tasks}
+\label{app:baselines}
+
+\begin{table}[H]
+\centering
+\small
+\caption{Normalized regret of policies that do not use an LLM, on the 200
+hard tasks and on each half, with 95\% bootstrap CIs over linked task groups.}
+\label{tab:baselines}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Policy & All 200 & Plan-ahead (100) & Shared-error (100) \\
+\midrule
+Optimal plan & 0.000 & 0.000 & 0.000 \\
+One-step VOI (knowledge gradient) & 0.218\ci{0.184}{0.256} & 0.411 & 0.076 \\
+Expected improvement & 0.276\ci{0.232}{0.326} & 0.384 & 0.197 \\
+Information gain about the best material & 0.281\ci{0.235}{0.331} & 0.419 & 0.180 \\
+One-step VOI ignoring shared errors & 0.344\ci{0.307}{0.386} & 0.411 & 0.296 \\
+Highest variance & 0.429\ci{0.380}{0.488} & 0.505 & 0.373 \\
+Most informative measurement (EIG) & 0.565\ci{0.497}{0.639} & 0.742 & 0.436 \\
+Random measurement & 0.651\ci{0.577}{0.733} & 0.827 & 0.522 \\
+Never measure & 1.000 & 1.000 & 1.000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Model and Skill Results}
+\label{app:grid}
+
+\input{tables/skill_grid}
+
+% The three additional models in the original table (GLM, Qwen3-8B,
+% Qwen3-14B) are outside the seven-model primary comparison. Their
+% reported results are retained separately below for transparency.
+\begin{table}[H]
+\centering
+\small
+\caption{Additional exploratory model results on \hard, not included in
+ the seven-model primary analysis. Partial denotes an incomplete run.}
+\label{tab:exploratory}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Skill & GLM & Qwen3-8B & Qwen3-14B \\
+\midrule
+No skill (regret) & 0.473 & 1.926 & 0.672 \\
+\quad runs & 1 & 1 & 1 \\
+\midrule
+Generic advice & $+0.039$ & $-0.935$ & $-0.034$ \\
+Textbook & $-0.055$ & $-0.684$ & $+3.430$ \\
+Researchers' advice & partial & $-0.992$ & $-0.121$ \\
+Model-written: GPT-6.2 & $-0.167$ & $+0.101$ & $-0.255$ \\
+Model-written: Sonnet & $-0.139$ & $-0.876$ & $+3.272$ \\
+Model-written: Gemini & $-0.085$ & $-0.255$ & $-0.183$ \\
+Agent-specific & partial & $-0.787$ & $+3.113$ \\
+Expert procedure & partial & $-0.727$ & $-0.163$ \\
+Learned from feedback & partial & $-1.185$ & $-0.291$ \\
+Rewritten, no feedback & partial & partial & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figs/haiku_components.pdf}
+  \caption{\textbf{Which part of the decision each skill fixes, Claude
+  Haiku~5.5} (3 runs per condition; 4 for researchers' advice). Change against
+  no skill in total normalized regret and in each term of \cref{eq:decomp},
+  with 95\% bootstrap CIs; filled markers exclude zero. Most of the gain from
+  the learned, GPT-written and agent-specific skills is at the final choice.}
+  \label{fig:haiku}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\small
+\caption{\textbf{The two parts of the loss from measurement actions}
+on the 200 hard tasks, averaged over Claude Haiku~5.5, DeepSeek V4.1 Flash,
+and GPT-6 Luna. \emph{Continued}: measured when stopping was optimal.
+\emph{Worse pick}: chose a measurement worth less than the best available
+one. Levels are normalized regret; without a skill they are 0.002 and
+0.081. Changes are relative to no skill. The last column is each skill
+minus the expert procedure on worse picks. $^{*}$: 95\% paired bootstrap
+CI excludes zero.}
+\label{tab:split}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Level} & \multicolumn{2}{c}{Change vs no skill} & Minus expert \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-6}
+Skill & Continued & Worse pick & Continued & Worse pick & Worse pick \\
+\midrule
+Generic advice & 0.002 & 0.090 & $-0.001\phantom{^{*}}$ & $+0.008\phantom{^{*}}$ & $+0.048^{*}$ \\
+Textbook & 0.000 & 0.073 & $-0.002^{*}$ & $-0.008\phantom{^{*}}$ & $+0.031^{*}$ \\
+Researchers' advice & 0.001 & 0.096 & $-0.001\phantom{^{*}}$ & $+0.014^{*}$ & $+0.054^{*}$ \\
+Model-written: GPT-6.2 & 0.001 & 0.076 & $-0.002\phantom{^{*}}$ & $-0.005\phantom{^{*}}$ & $+0.034^{*}$ \\
+Model-written: Sonnet & 0.002 & 0.095 & $-0.001\phantom{^{*}}$ & $+0.014^{*}$ & $+0.053^{*}$ \\
+Model-written: Gemini & 0.000 & 0.083 & $-0.002\phantom{^{*}}$ & $+0.002\phantom{^{*}}$ & $+0.041^{*}$ \\
+Agent-specific & 0.000 & 0.088 & $-0.002\phantom{^{*}}$ & $+0.007\phantom{^{*}}$ & $+0.046^{*}$ \\
+Expert procedure & 0.000 & 0.042 & $-0.002^{*}$ & $-0.040^{*}$ & -- \\
+Learned from feedback & 0.000 & 0.074 & $-0.002\phantom{^{*}}$ & $-0.007\phantom{^{*}}$ & $+0.033^{*}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Robustness of the Skill Comparison}
+\label{app:extra}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figs/ablation_sections.pdf}
+  \caption{\textbf{Single-section ablation} of the agent-specific skill
+  (Claude Haiku~5.5, 200 hard tasks, 3 runs per condition). Each variant keeps
+  one of the five sections. Change in normalized regret against no skill,
+  95\% bootstrap CIs; the shaded band is the full skill's CI.}
+  \label{fig:ablation-sections}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\textwidth]{figs/form_content.pdf}
+  \caption{\textbf{Content versus form} (Claude Haiku~5.5, 200 hard tasks).
+  Each skill as written and rewritten in the other form, with the advice held
+  fixed. Filled: as written; hollow: rewritten.}
+  \label{fig:form-content}
+\end{figure}
+
+To check whether the materials framing contributes to the results, we
+repeat the Haiku comparison after replacing chemical names with anonymous
+options (\cref{fig:chem-removed}). The expert skill retains a similar
+reduction in total regret (0.191 vs.\ 0.205), whereas the gains from the
+learned and GPT-written skills are smaller. This is consistent with the
+expert skill supplying a decision algorithm that is not specific to
+chemistry, though the comparison is limited to one model.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.6\textwidth]{figs/chemistry_removed.pdf}
+  \caption{\textbf{Chemistry-terminology ablation} (Claude Haiku~5.5, 200 hard tasks, 3 runs
+  per condition). Change against no skill with chemistry (filled)
+  and with materials relabelled as anonymous options (hollow); each against its own no-skill runs.}
+  \label{fig:chem-removed}
+\end{figure}
+
+For completeness, \cref{fig:kinds-change} reports the skill effects within
+each hard-task category. These are earlier runs and are not pooled with
+the main results.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.75\textwidth]{figs/kinds_change.pdf}
+  \caption{\textbf{Where on the hard tasks skills help} (Claude Haiku~5.5, an
+  earlier set of runs, 3 per condition). Change against no skill, with
+  regret normalized within each kind of hard task. Only the expert procedure
+  lowers what-to-measure regret on the plan-ahead tasks.}
+  \label{fig:kinds-change}
+\end{figure}
+
+\input{appendix_skills}
+\label{app:skills}
+
+\end{document}
+Increasingly, LLMs are being used for materials discovery. 

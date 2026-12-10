@@ -1,0 +1,234 @@
+{
+  "cluster_sizes": {
+    "1": 589,
+    "2": 105,
+    "10": 2,
+    "16": 1,
+    "17": 1
+  },
+  "disjointness": {
+    "cross": {
+      "test|train": {
+        "core": 0,
+        "exact": 0,
+        "group": 0,
+        "id": 0
+      },
+      "test|val": {
+        "core": 0,
+        "exact": 0,
+        "group": 0,
+        "id": 0
+      },
+      "train|val": {
+        "core": 0,
+        "exact": 0,
+        "group": 0,
+        "id": 0
+      }
+    },
+    "ok": true,
+    "splits": {
+      "test": {
+        "groups": 209,
+        "tasks": 247,
+        "within_exact_duplicates": 0
+      },
+      "train": {
+        "groups": 411,
+        "tasks": 498,
+        "within_exact_duplicates": 0
+      },
+      "val": {
+        "groups": 78,
+        "tasks": 107,
+        "within_exact_duplicates": 0
+      }
+    },
+    "vs_existing": {
+      "test": {
+        "core": 0,
+        "exact": 0
+      },
+      "train": {
+        "core": 0,
+        "exact": 0
+      },
+      "val": {
+        "core": 0,
+        "exact": 0
+      }
+    }
+  },
+  "dropped_overlapping_existing": {
+    "by_family": {},
+    "clusters": 0,
+    "tasks": 0
+  },
+  "excluded_families": [
+    "invariance",
+    "iso_real"
+  ],
+  "existing_files_checked": {
+    "data/dev.jsonl.gz": 1032,
+    "data/eval_hard200.jsonl.gz": 200,
+    "data/eval_isoreal109.jsonl.gz": 109,
+    "data/eval_test300.jsonl.gz": 323,
+    "data/golden.jsonl": 7,
+    "data/hard_dev.jsonl.gz": 288,
+    "data/hard_test.jsonl.gz": 1173,
+    "data/skill_feedback.jsonl.gz": 133,
+    "data/test.jsonl.gz": 3987
+  },
+  "files": {
+    "test": {
+      "by_family": {
+        "control": 1,
+        "cost_random": 7,
+        "flip_pair": 14,
+        "hard_plan": 56,
+        "hard_shared": 64,
+        "iso_application_pair": 10,
+        "iso_indirect": 4,
+        "iso_pressure_trap": 5,
+        "iso_random": 10,
+        "iso_shared": 5,
+        "random": 10,
+        "random_budget2": 5,
+        "random_noisy": 5,
+        "shared_flip_pair": 10,
+        "shared_k_pair": 10,
+        "shared_random": 7,
+        "stop_pair": 14,
+        "sweep": 10
+      },
+      "hard_kind": {
+        "linked_choice": 40,
+        "linked_first": 24,
+        "lookahead_first": 48,
+        "lookahead_stop": 8
+      },
+      "path": "logs/runs/tinker_distill/data/test.jsonl.gz",
+      "roster": "logs/runs/tinker_distill/data/test_roster.txt",
+      "roster_sha256": "b0e92a229b263102c916ebbd593f55205144e39b04534409063b62419ed1dac4",
+      "sha256": "5af1e042f2904495ba04174656ce7916b7c0875d13bc281a5e120c45e1370e2d",
+      "tasks": 247
+    },
+    "train": {
+      "by_family": {
+        "control": 2,
+        "cost_random": 14,
+        "flip_pair": 32,
+        "hard_plan": 103,
+        "hard_shared": 115,
+        "iso_application_pair": 22,
+        "iso_indirect": 10,
+        "iso_pressure_trap": 11,
+        "iso_random": 22,
+        "iso_shared": 11,
+        "random": 22,
+        "random_budget2": 11,
+        "random_noisy": 11,
+        "shared_flip_pair": 22,
+        "shared_k_pair": 22,
+        "shared_random": 14,
+        "stop_pair": 28,
+        "sweep": 26
+      },
+      "hard_kind": {
+        "linked_choice": 51,
+        "linked_first": 64,
+        "lookahead_first": 97,
+        "lookahead_stop": 6
+      },
+      "path": "logs/runs/tinker_distill/data/train.jsonl.gz",
+      "roster": "logs/runs/tinker_distill/data/train_roster.txt",
+      "roster_sha256": "4987526f00ad149c6ece5aec11639115f05d271d8d9ad17250f3af954b2e53dc",
+      "sha256": "b91bcf86c75515abeb71438193e735d9e6e76ddeea7cb08ae80682072155d0e0",
+      "tasks": 498
+    },
+    "val": {
+      "by_family": {
+        "cost_random": 3,
+        "flip_pair": 8,
+        "hard_plan": 19,
+        "hard_shared": 21,
+        "iso_application_pair": 4,
+        "iso_indirect": 2,
+        "iso_pressure_trap": 2,
+        "iso_random": 4,
+        "iso_shared": 2,
+        "random": 4,
+        "random_budget2": 2,
+        "random_noisy": 2,
+        "shared_flip_pair": 4,
+        "shared_k_pair": 4,
+        "shared_random": 3,
+        "stop_pair": 6,
+        "sweep": 17
+      },
+      "hard_kind": {
+        "linked_choice": 13,
+        "linked_first": 8,
+        "lookahead_first": 15,
+        "lookahead_stop": 4
+      },
+      "path": "logs/runs/tinker_distill/data/val.jsonl.gz",
+      "roster": "logs/runs/tinker_distill/data/val_roster.txt",
+      "roster_sha256": "8dab6d8922a13f338d64edf7272a61373dcfbf1f4050dba5d55c70293adb1d6d",
+      "sha256": "af497d60f8bf98050ea8a98e60d06e0b063fd12fd2065181f3d8c727d319dbb7",
+      "tasks": 107
+    }
+  },
+  "generated_by_family": {
+    "control": 4,
+    "cost_random": 24,
+    "flip_pair": 84,
+    "hard_plan": 178,
+    "hard_shared": 200,
+    "iso_application_pair": 72,
+    "iso_indirect": 18,
+    "iso_pressure_trap": 36,
+    "iso_random": 36,
+    "iso_shared": 18,
+    "random": 36,
+    "random_budget2": 18,
+    "random_noisy": 18,
+    "shared_flip_pair": 36,
+    "shared_k_pair": 36,
+    "shared_random": 24,
+    "stop_pair": 48,
+    "sweep": 53
+  },
+  "max_eval_cluster": 20,
+  "n_plan": 200,
+  "n_shared": 200,
+  "resplit_from": "logs/runs/tinker_distill/data_v0_sweepcluster_in_test",
+  "scale": 0.12,
+  "seeds": {
+    "hard": 20261210,
+    "main": 20261209,
+    "split": 20261211
+  },
+  "sizes_main": {
+    "n_budget2": 18,
+    "n_controls": 4,
+    "n_cost_random": 24,
+    "n_flip_ablation": 7,
+    "n_flip_pairs": 29,
+    "n_inv": 2,
+    "n_iso_indirect": 18,
+    "n_iso_pairs": 18,
+    "n_iso_random": 36,
+    "n_iso_real": 2,
+    "n_iso_shared": 18,
+    "n_iso_trap": 18,
+    "n_noisy": 18,
+    "n_random": 36,
+    "n_shared_k": 18,
+    "n_shared_pairs": 18,
+    "n_shared_random": 24,
+    "n_stop_pairs": 24,
+    "n_sweeps": 4
+  }
+}

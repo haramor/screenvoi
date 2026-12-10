@@ -1,0 +1,9 @@
+{
+ "rule": "lowest validation NR among steps 4..36 (ties -> earlier), no skill; 36-step follow-on runs",
+ "distilled": "tinker://8c55fdf1-183d-570b-92c7-59145cc25467:train:0/sampler_weights/opd_lfr3_s36-step028",
+ "distilled_step": 28,
+ "distilled_val_nr": 0.24361672754508512,
+ "control": "tinker://b04eef0e-5204-575e-9922-9d5cf7282660:train:0/sampler_weights/opd_noskill_control_s36-step008",
+ "control_step": 8,
+ "control_val_nr": 0.4794208179723676
+}

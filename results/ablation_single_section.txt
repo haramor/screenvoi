@@ -1,0 +1,118 @@
+# Single-section skill ablation, Claude Haiku 5.5, eval_hard200, v2b harness (the v2b harness copy = 87df716, venv-v2), Dec 9, 2026.
+# Each variant keeps ONE of the five sections of the handwritten skill agent_specific (blinded copies
+# skills/blind/ablation_agent_specific__s<k>/skill.md, title line + one section; repo commit d56e89a) and drops the other four.
+# Same settings as the v2b grid (anthropic/claude-haiku-5.5 via OpenRouter, effort medium, 16384 tok, 900 s, 20 turns,
+# prices 0.1/0.5, --max-usd 1.2); dispatch only: 3 workers, --requests-per-minute 60. 3 reps x 5 variants x 200 tasks:
+# 3000/3000 episodes completed, 0 api_error, 0 zero-turn, 0 429 / cost_budget reruns, python-error episodes 0-1%.
+# none, placebo and the full agent_specific are the v2b grid runs (skills_blind{,_rep2,_rep3}, Dec 8), pooled 3 reps.
+# Runs: logs/runs/llm_v2b/ablation{,_rep2,_rep3}/claude-haiku-5.5/ablation_agent_specific__s<k>/eval_hard200.jsonl
+# (state: logs/runs/llm_v2b/ABLATION_STATUS.md). Spend $6.07 (agent_specific) + $0.275 (cancelled gpt cells, see below).
+# Scope: the gpt-written (model_gpt-6.2-sol) variants were dropped by the user after 2.5 min of rep 1 (177 episodes on disk,
+# excluded here); textbook variants not run (full textbook effect not significant).
+#
+# Sections kept (words incl. the title line; full agent_specific 495 words, placebo 479):
+#   s1 "Is a measurement worth it?"          131 words  sha256 5f215deb4ea06847...
+#   s2 "Which material to measure"            93 words  sha256 dfa55957547d3291...
+#   s3 "Weighing disagreeing predictions"     78 words  sha256 b1225e85f5a55dae...
+#   s4 "Linked errors"                       109 words  sha256 b3b6e2f9064fd7b5...
+#   s5 "Several or noisy measurements"       112 words  sha256 5212bd16f98ab61a...
+#
+# Commands (cwd the v2b harness copy, python python, ROOTS = skills_blind skills_blind_rep2 skills_blind_rep3
+# ablation ablation_rep2 ablation_rep3 under logs/runs/llm_v2b):
+#   (A) analysis/ablation_table.py ROOTS --sources agent_specific
+#   (B) analysis/skill_table.py ROOTS --sets eval_hard200 --conds agent_specific,placebo,ablation_agent_specific__s1..s5 --components
+#   (C) analysis/skill_table.py ROOTS --sets eval_hard200 --baseline agent_specific --conds ablation_agent_specific__s1..s5 --components
+#   (D) per rep: skill_table.py skills_blind_repk ablation_repk (rep k of the grid next to rep k of the ablation; not matched runs)
+
+######## (A) diff vs none, fraction of the full effect (frac = section effect / full effect, point estimate), by hard_kind
+# model claude-haiku-5.5; bootstrap 2000 resamples of groups; repeats pooled per task
+# sections: s1 Is a measurement worth it?; s2 Which material to measure; s3 Weighing disagreeing predictions; s4 Linked errors; s5 Several or noisy measurements
+
+== claude-haiku-5.5 / eval_hard200
+-- source agent_specific: 200 common tasks
+skill                          reps    n  regret      diff vs none [95% CI]   frac  d meas  d stop d choice
+FULL agent_specific               3  200   0.290     -0.271 [-0.385,-0.169]         +0.009  -0.034   -0.245
+ablation_agent_specific__s1       3  200   0.326     -0.235 [-0.357,-0.119]   0.87  +0.012  -0.011   -0.236
+ablation_agent_specific__s2       3  200   0.270     -0.291 [-0.412,-0.180]   1.07  +0.000  -0.047   -0.244
+ablation_agent_specific__s3       3  200   0.472     -0.089 [-0.202,+0.038]   0.33  +0.014  +0.018   -0.121
+ablation_agent_specific__s4       3  200   0.502     -0.059 [-0.168,+0.056]   0.22  -0.009  -0.025   -0.025
+ablation_agent_specific__s5       3  200   0.310     -0.251 [-0.357,-0.157]   0.93  -0.018  -0.013   -0.220
+none                                 200   0.561
+-- diff vs none by hard_kind (normalized within the subset)
+skill                                linked_choice (n=37)        linked_first (n=63)     lookahead_first (n=84)      lookahead_stop (n=16)
+FULL agent_specific                -0.384 [-0.636,-0.164]     -0.498 [-0.741,-0.278]     -0.021 [-0.102,+0.073]     -0.030 [-0.113,+0.016]
+ablation_agent_specific__s1        -0.400 [-0.749,-0.067]     -0.406 [-0.646,-0.180]     -0.002 [-0.056,+0.055]     -0.032 [-0.123,+0.067]
+ablation_agent_specific__s2        -0.377 [-0.704,-0.067]     -0.494 [-0.743,-0.278]     -0.070 [-0.131,-0.018]     -0.120 [-0.258,+0.007]
+ablation_agent_specific__s3        -0.200 [-0.472,+0.100]     -0.154 [-0.445,+0.141]     +0.029 [-0.023,+0.085]     -0.013 [-0.042,+0.000]
+ablation_agent_specific__s4        -0.022 [-0.234,+0.203]     -0.078 [-0.350,+0.237]     -0.062 [-0.108,-0.022]     -0.079 [-0.172,-0.012]
+ablation_agent_specific__s5        -0.465 [-0.767,-0.187]     -0.329 [-0.533,-0.156]     -0.045 [-0.097,+0.006]     -0.264 [-0.459,-0.094]
+
+######## (B) diff vs none (pooled none, 3 reps) with component CIs; placebo = length/presence control
+# bootstrap: 2000 resamples of groups, seed 0; repeats pooled per task (mean)
+
+== claude-haiku-5.5 / eval_hard200
+condition                  reps    n  regret      diff vs none [95% CI]   meas   stop choice fail meas|VOI>0 meas|VOI=0  $/rep
+agent_specific                3  200   0.290     -0.271 [-0.385,-0.169]  0.162  0.071  0.057    0        91%         0%   0.45
+                               components: meas +0.009 [-0.012,+0.028]  stop -0.034 [-0.054,-0.015]  choice -0.245 [-0.359,-0.147]  fail +0.000 [+0.000,+0.000]
+none                          3  200   0.561                             0.153  0.106  0.302    0        88%         0%   0.35
+placebo                       3  200   0.477     -0.084 [-0.202,+0.040]  0.160  0.115  0.202    0        87%         0%   0.41
+                               components: meas +0.007 [-0.010,+0.025]  stop +0.009 [-0.012,+0.032]  choice -0.100 [-0.215,+0.019]  fail +0.000 [+0.000,+0.000]
+ablation_agent_specific__s1    3  200   0.326     -0.235 [-0.357,-0.119]  0.165  0.095  0.066    0        89%         0%   0.37
+                               components: meas +0.012 [-0.009,+0.036]  stop -0.011 [-0.031,+0.009]  choice -0.236 [-0.353,-0.129]  fail +0.000 [+0.000,+0.000]
+ablation_agent_specific__s2    3  200   0.270     -0.291 [-0.412,-0.180]  0.153  0.059  0.058    0        93%         0%   0.41
+                               components: meas +0.000 [-0.021,+0.021]  stop -0.047 [-0.067,-0.028]  choice -0.244 [-0.362,-0.139]  fail +0.000 [+0.000,+0.000]
+ablation_agent_specific__s3    3  200   0.472     -0.089 [-0.202,+0.038]  0.167  0.124  0.181    0        86%         0%   0.36
+                               components: meas +0.014 [-0.007,+0.034]  stop +0.018 [-0.002,+0.040]  choice -0.121 [-0.235,+0.004]  fail +0.000 [+0.000,+0.000]
+ablation_agent_specific__s4    3  200   0.502     -0.059 [-0.168,+0.056]  0.143  0.081  0.277    0        91%         0%   0.45
+                               components: meas -0.009 [-0.028,+0.010]  stop -0.025 [-0.043,-0.006]  choice -0.025 [-0.134,+0.089]  fail +0.000 [+0.000,+0.000]
+ablation_agent_specific__s5    3  200   0.310     -0.251 [-0.357,-0.157]  0.135  0.093  0.082    0        91%         0%   0.43
+                               components: meas -0.018 [-0.037,-0.001]  stop -0.013 [-0.037,+0.014]  choice -0.220 [-0.326,-0.129]  fail +0.000 [+0.000,+0.000]
+
+######## (C) diff vs the full agent_specific skill (pooled, 3 reps) with component CIs
+# bootstrap: 2000 resamples of groups, seed 0; repeats pooled per task (mean)
+
+== claude-haiku-5.5 / eval_hard200
+condition                  reps    n  regret diff vs agent_specific [95% CI]   meas   stop choice fail meas|VOI>0 meas|VOI=0  $/rep
+agent_specific                3  200   0.290                             0.162  0.071  0.057    0        91%         0%   0.45
+ablation_agent_specific__s1    3  200   0.326     +0.035 [-0.037,+0.109]  0.165  0.095  0.066    0        89%         0%   0.37
+                               components: meas +0.004 [-0.010,+0.019]  stop +0.023 [+0.010,+0.038]  choice +0.008 [-0.061,+0.075]  fail +0.000 [+0.000,+0.000]
+ablation_agent_specific__s2    3  200   0.270     -0.020 [-0.087,+0.040]  0.153  0.059  0.058    0        93%         0%   0.41
+                               components: meas -0.008 [-0.024,+0.006]  stop -0.013 [-0.025,-0.001]  choice +0.001 [-0.065,+0.058]  fail +0.000 [+0.000,+0.000]
+ablation_agent_specific__s3    3  200   0.472     +0.182 [+0.095,+0.285]  0.167  0.124  0.181    0        86%         0%   0.36
+                               components: meas +0.005 [-0.014,+0.024]  stop +0.053 [+0.031,+0.077]  choice +0.124 [+0.039,+0.225]  fail +0.000 [+0.000,+0.000]
+ablation_agent_specific__s4    3  200   0.502     +0.211 [+0.113,+0.332]  0.143  0.081  0.277    0        91%         0%   0.45
+                               components: meas -0.018 [-0.035,-0.001]  stop +0.010 [-0.005,+0.024]  choice +0.220 [+0.122,+0.338]  fail +0.000 [+0.000,+0.000]
+ablation_agent_specific__s5    3  200   0.310     +0.020 [-0.060,+0.103]  0.135  0.093  0.082    0        91%         0%   0.43
+                               components: meas -0.027 [-0.043,-0.011]  stop +0.022 [-0.004,+0.047]  choice +0.025 [-0.049,+0.102]  fail +0.000 [+0.000,+0.000]
+
+######## (D) per rep: regret and diff vs that rep's none [95% CI]
+condition                          rep1                                rep2                                rep3                           
+none                              0.585                               0.484                               0.613                           
+placebo                           0.499     -0.086 [-0.321,+0.123]    0.485     +0.001 [-0.212,+0.213]    0.446     -0.167 [-0.352,-0.007]
+agent_specific                    0.265     -0.320 [-0.528,-0.158]    0.319     -0.165 [-0.352,-0.001]    0.287     -0.327 [-0.519,-0.161]
+ablation_agent_specific__s1       0.304     -0.281 [-0.501,-0.101]    0.283     -0.201 [-0.367,-0.062]    0.390     -0.223 [-0.447,-0.000]
+ablation_agent_specific__s2       0.253     -0.332 [-0.539,-0.160]    0.235     -0.249 [-0.421,-0.108]    0.322     -0.291 [-0.496,-0.096]
+ablation_agent_specific__s3       0.429     -0.156 [-0.386,+0.070]    0.509     +0.025 [-0.190,+0.245]    0.478     -0.135 [-0.352,+0.094]
+ablation_agent_specific__s4       0.409     -0.177 [-0.373,-0.014]    0.493     +0.009 [-0.205,+0.242]    0.603     -0.010 [-0.223,+0.201]
+ablation_agent_specific__s5       0.293     -0.292 [-0.513,-0.098]    0.292     -0.193 [-0.364,-0.038]    0.346     -0.267 [-0.476,-0.057]
+
+######## Reading
+- Three single sections each recover about the full effect: s2 "Which material to measure" (-0.291 vs none, frac 1.07;
+  vs full -0.020 [-0.087,+0.040]), s5 "Several or noisy measurements" (-0.251, frac 0.93; vs full +0.020 [-0.060,+0.103]) and
+  s1 "Is a measurement worth it?" (-0.235, frac 0.87; vs full +0.035 [-0.037,+0.109]). All three act through choice regret
+  (-0.22..-0.24, as the full skill's -0.245), concentrated on linked_choice / linked_first tasks like the full skill.
+  s1 gives up part of the full skill's stop gain (stop +0.023 [+0.010,+0.038] vs full).
+- s3 "Weighing disagreeing predictions" (-0.089 [-0.202,+0.038]) and s4 "Linked errors" (-0.059 [-0.168,+0.056]) do not
+  differ from none and are worse than the full skill (+0.182 [+0.095,+0.285], +0.211 [+0.113,+0.332]); s4 does not help
+  even on the linked hard kinds (linked_choice -0.022, linked_first -0.078, both CIs wide around 0).
+- So the effect is not spread additively over the sections: it is redundant, carried by any of s1 / s2 / s5. Those three
+  each prescribe an explicit procedure (enumerate possible results, compute expected uptake of the resulting choice,
+  decide / recompute); s3 and s4 also mention expected uptake but as a rule or a Bayes update. This is an observation,
+  not a tested mechanism.
+- Length is not the explanation: the sections are 78-131 words vs ~500 for the full skill and the placebo, and the
+  ~480-word placebo gives -0.084 [-0.202,+0.040]. But the short variants and the placebo/full skill also differ in length,
+  so this design cannot separate "short text" from "single section" for s3/s4, whose effects are placebo-sized.
+- Caveats: the ablation reps ran on Dec 9 and none / placebo / full skill on Dec 8 (same frozen code, model id and
+  settings; provider-side drift cannot be ruled out). 5 variants x 2 comparisons, CIs not adjusted for multiplicity.
+  One handwritten skill only (gpt-written variants dropped), one model, hard200 only. Per-rep effects vary by
+  +-0.1 (none itself 0.484-0.613), so pooled 3-rep numbers are the ones to quote.

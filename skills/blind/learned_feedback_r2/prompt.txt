@@ -1,0 +1,367 @@
+We are studying how to make AI agents better at deciding which experiment to run next and when to stop experimenting and commit to a decision. Below is the setting the agent faces.
+
+## The setting the agent faces
+
+The agent must recommend **one porous material for capturing CO₂**. Its score is the true CO₂ uptake of the
+material it picks (higher is better). For each candidate it is told what is known:
+
+- some materials were already **measured** (the value is known);
+- for others, **two or three computational methods disagree** (for example a GCMC simulation and a
+  machine-learned potential), and the agent is told how much to trust each method;
+- sometimes the errors are **linked**: one modelling error affects several materials at once, so learning the
+  truth about one material tells you something about the others.
+
+Before choosing, the agent may run a small number of **measurements** (usually 1–3). A measurement reveals a
+material's true uptake, sometimes with noise. Sometimes measurements are free; sometimes each one costs
+something, which is subtracted from the score. The agent may also choose without measuring.
+
+Here is a real example of what the agent sees:
+
+> What is currently known (these probabilities are calibrated and correct):
+> - Material MX-201: predictions differ: GCMC simulation with the UFF force field predicts 2 mmol/g; a
+>   machine-learned interatomic potential predicts 6 mmol/g. Your credence that each method is the right one for
+>   this material: 50% / 50%.
+> - Material QZ-317: uptake has already been measured experimentally: 1 mmol/g.
+> - Material KR-452: predictions differ: GCMC with a generic force field predicts 0 mmol/g; GCMC with
+>   DFT-derived charges predicts 10 mmol/g. Credence: 90% / 10%.
+>
+> Before choosing, you may run up to 1 measurement. Each measurement returns the exact true value.
+> Measurements are free. Your score is the true uptake of the material you choose.
+
+The agent has two actions, `measure(material)` and `choose(material)`, and a Python calculator.
+
+## How the agent is scored
+Each task is scored against an exact optimal policy (an oracle that knows the probabilities and plans all measurements). Regret is the expected uptake (net of measurement costs) the agent loses relative to that optimal policy, summed over its decisions. It splits into three parts: measuring a worse material than the best available one (measure), stopping and choosing while a measurement was still worth its cost (stop), and choosing a material whose expected uptake is not the highest given what is known (choice). Measuring when it is not worth the cost also counts as measure regret.
+
+## The current skill
+The agent receives the following advice, verbatim, in its system prompt before every task:
+
+<skill>
+# Advice for deciding what to measure
+
+## Is a measurement worth it?
+
+First compute the expected value (EV) of every candidate: the credence-weighted average of its predictions, or the measured value. Note the best one to choose now. A measurement is worth it only if some possible result would change your choice. Its value is E[max over candidates of posterior EV after the result] minus the best EV now. Run it if that gain exceeds its cost. Free measurements that could change the decision are always worth taking. If no outcome of any measurement can change the choice, choose now.
+
+Always use Python to enumerate outcomes rather than judging by feel. Check the unmeasured materials too, because a measurement may be valuable even when the leader looks safe. A "safe" leader can be beaten by a high-upside gamble, so test whether any candidate's best-case result would exceed the leader's EV.
+
+## Which material to measure
+
+For every measurable material (and every pressure, if pressures are offered), simulate each possible result with its credences. Work out your choice afterwards, then average the resulting best EV. Measure the option with the highest average. Do not shortcut by intuition. In practice the best measurement is often:
+- the material whose result is most likely to flip the decision. This is typically the second-ranked material with a big upside, or a risky leader;
+- a linked material that resolves several others at once.
+
+Do not measure a material just because it looks the most uncertain or because it is the leader. Compute the numbers. When one measurement is left, a measurement of a material that cannot change the final choice is worthless. When two are left, plan the pair: the first measurement should be the one with the highest value given that you can follow up with a second.
+
+With noisy measurements at different conditions (pressures), choose the condition whose reading best separates the competing predictions at the quantity that is scored. A reading at a different condition may not discriminate the hypotheses for the scored condition at all. Check whether the predictions differ at that condition, and how large the noise is relative to the gap. Pick the reading where the hypotheses differ most relative to noise, preferably the scored condition itself if the noise is small compared to the gap.
+
+## Weighing disagreeing predictions
+
+Treat credences as probabilities over the true value. The EV is Σ p×prediction, so 90% on 0 and 10% on 10 gives 1. Don't average away disagreement when a measurement would resolve it: a 50/50 split between 2 and 6 has mean 4, but a measurement reveals which is right. With a risky high-variance candidate, compare its upside with the safe alternative's EV. When only choosing, go by EV; the score is linear in uptake. After any measurement, recompute every EV using updated beliefs, and choose the maximum. Never choose a lower-EV option out of caution.
+
+## Linked errors
+
+If errors are linked, one measurement reveals the shared cause, so update all linked materials together via Bayes. Compute the posterior of the shared unknown from the measured result: P(S | result) ∝ P(S) × P(result | S). Then recompute each linked material's credence as the mixture over S. Direction matters. A link can push some materials toward one method and others the opposite way, so check the sign per material.
+
+The final choice must use these updated numbers, and comparing them carefully is where mistakes occur. After the update, explicitly list every candidate's new EV, including a just-measured material (exact value) and a linked material. Choose the highest. A measured material that came back high usually beats the linked unmeasured ones, since its value is now certain. Do not pick a linked material because the update "supports" it unless its computed EV really exceeds the measured value. Also compare the final EVs against a previously measured or known option.
+
+## Several or noisy measurements
+
+Plan sequentially: take the most decision-relevant measurement, then re-evaluate with the updated beliefs. With exact measurements, never repeat one. With noisy measurements, compute the likelihood of the reading under each hypothesis and update. Repeat only if the decision remains uncertain and the expected gain exceeds the cost. Don't spend a measurement just because budget remains; if the computed gain is zero, stop. Before every choose action, do a final check: recompute each candidate's EV from the current beliefs and choose the largest, and verify the arithmetic with Python.
+</skill>
+
+## How the agent did with this skill
+We ran the agent (a smaller, faster model than you) with this skill on a set of practice tasks of the same kinds it will face later. These practice tasks will not be reused: the revised skill will be tested on new tasks. Here are aggregate results, followed by the episodes where it lost the most.
+
+Tasks: 133. Normalized regret (sum of expected uptake lost vs the optimal policy / sum of the value of information available; 0 = optimal, 1 = no better than never measuring when measuring helps): 0.068.
+Regret by component (same normalization): bad measurement choices 0.055, stopping too early 0.010, wrong final choice 0.003. Episodes that never chose: 0.
+Over-measurement: measured when the only optimal action was to choose without measuring: 0/4 (0%).
+Under-measurement: chose without measuring when measuring was strictly better: 3/127 (2%).
+First action optimal: 96/131 (73%). Episodes with at least one suboptimal measurement: 32; that stopped too early: 3; whose final choice was not the best given what was known: 1.
+Measurements used: 141 of 173 allowed.
+
+By task family (n, normalized regret, measure / stop / choice components):
+- control: n=3, regret 0.000 (0.000 / 0.000 / 0.000)
+- cost_random: n=3, regret 0.000 (0.000 / 0.000 / 0.000)
+- flip_pair: n=8, regret 0.000 (0.000 / 0.000 / 0.000)
+- hard_plan: n=25, regret 0.356 (0.287 / 0.069 / 0.000)
+- hard_shared: n=25, regret 0.077 (0.061 / 0.000 / 0.016)
+- invariance: n=7, regret 0.000 (0.000 / 0.000 / 0.000)
+- iso_application_pair: n=4, regret 0.000 (0.000 / 0.000 / 0.000)
+- iso_indirect: n=3, regret 0.000 (0.000 / 0.000 / 0.000)
+- iso_pressure_trap: n=4, regret 0.000 (0.000 / 0.000 / 0.000)
+- iso_random: n=3, regret 0.027 (0.027 / 0.000 / 0.000)
+- iso_real: n=3, regret 0.000 (0.000 / 0.000 / 0.000)
+- iso_shared: n=3, regret 0.000 (0.000 / 0.000 / 0.000)
+- random: n=3, regret 0.000 (0.000 / 0.000 / 0.000)
+- random_budget2: n=3, regret 0.125 (0.125 / 0.000 / 0.000)
+- random_noisy: n=3, regret 0.000 (0.000 / 0.000 / 0.000)
+- shared_flip_pair: n=4, regret 0.000 (0.000 / 0.000 / 0.000)
+- shared_k_pair: n=4, regret 0.168 (0.168 / 0.000 / 0.000)
+- shared_random: n=3, regret 0.000 (0.000 / 0.000 / 0.000)
+- stop_pair: n=4, regret 0.000 (0.000 / 0.000 / 0.000)
+- sweep: n=18, regret 0.006 (0.006 / 0.000 / 0.000)
+
+The 9 episodes with the largest regret (at most 2 per family):
+
+### Episode 1 (family hard_plan; regret 0.357; value of information available 0.950; status completed)
+Task as the agent saw it:
+You are an AI scientist choosing a porous material for capturing CO2. You will recommend exactly one material, judged by its true CO2 uptake (in mmol/g) under the target operating conditions.
+
+What is currently known (these probabilities are calibrated and correct):
+- Material YT-926: predictions differ: a graph-neural-network uptake predictor predicts 2 mmol/g; a GCMC simulation predicts 15 mmol/g. Your credence that each method is the right one for this material: 75% for a graph-neural-network uptake predictor, 25% for a GCMC simulation.
+- Material YT-655: predictions differ: GCMC simulation with a generic force field predicts 0.5 mmol/g; GCMC simulation with DFT-derived charges predicts 14 mmol/g. Your credence that each method is the right one for this material: 95% for GCMC simulation with a generic force field, 5% for GCMC simulation with DFT-derived charges.
+- Material KR-138: uptake has already been measured experimentally: 1 mmol/g.
+- Material KR-335: predictions differ: a machine-learned interatomic potential predicts 0.5 mmol/g; GCMC simulation with the UFF force field predicts 6 mmol/g. Your credence that each method is the right one for this material: 80% for a machine-learned interatomic potential, 20% for GCMC simulation with the UFF force field.
+
+Before choosing, you may run up to 2 measurements. A measurement targets one material. Each measurement returns the exact true value.
+Your score is the true uptake of the material you choose. Maximize its expected value (be risk-neutral). Measurements are free.
+
+Actions: measure(<name>) to run a measurement; choose(<name>) to make your final choice (this ends the task). Use the names exactly as listed above.
+
+Oracle before any action: optimal first action(s): measure KR-335; expected uptake with optimal play 6.200, choosing now 5.250.
+Agent's actions with the oracle's evaluation at each step:
+  Decision 1 (2 measurement(s) left): optimal = measure KR-335; expected final uptake under optimal play after each action: measure KR-335 6.200; measure YT-926 5.850; measure YT-655 5.843; measure KR-138 5.687; stop measuring and choose now 5.250. Current expected uptakes: YT-926 5.25, KR-335 1.60, YT-655 1.17, KR-138 1.00
+    Agent: measure YT-655 (expected loss 0.357) -> observed 0.5
+  Decision 2 (1 measurement(s) left): optimal = measure KR-335; expected final uptake under optimal play after each action: measure KR-335 5.400; stop measuring and choose now 5.250; measure YT-926 5.250; measure YT-655 5.250; measure KR-138 5.250. Current expected uptakes: YT-926 5.25, KR-335 1.60, KR-138 1.00, YT-655 0.50
+    Agent: measure KR-335 (expected loss 0.000) -> observed 6.0
+  Decision 3 (0 measurement(s) left): optimal = stop measuring and choose now; expected final uptake under optimal play after each action: stop measuring and choose now 6.000. Current expected uptakes: KR-335 6.00, YT-926 5.25, KR-138 1.00, YT-655 0.50
+    Agent: choose KR-335 (expected loss 0.000; of which stopping early 0.000, wrong choice 0.000)
+
+### Episode 2 (family hard_plan; regret 0.325; value of information available 0.675; status completed)
+Task as the agent saw it:
+You are an AI scientist choosing a porous material for capturing CO2. You will recommend exactly one material, judged by its true CO2 uptake (in mmol/g) under the target operating conditions.
+
+What is currently known (these probabilities are calibrated and correct):
+- Material VC-612: predictions differ: GCMC simulation with the UFF force field predicts 0.5 mmol/g; a machine-learned interatomic potential predicts 12 mmol/g. Your credence that each method is the right one for this material: 90% for GCMC simulation with the UFF force field, 10% for a machine-learned interatomic potential.
+- Material YT-639: predictions differ: a GCMC simulation predicts 6.5 mmol/g; a graph-neural-network uptake predictor predicts 10.5 mmol/g. Your credence that each method is the right one for this material: 50% for a GCMC simulation, 50% for a graph-neural-network uptake predictor.
+- Material KR-309: predictions differ: a graph-neural-network uptake predictor predicts 4.5 mmol/g; a GCMC simulation predicts 8.5 mmol/g. Your credence that each method is the right one for this material: 50% for a graph-neural-network uptake predictor, 50% for a GCMC simulation.
+- Material YT-165: predictions differ: a GCMC simulation with the DREIDING force field predicts 1.5 mmol/g; a DFT binding-energy estimate predicts 4.5 mmol/g. Your credence that each method is the right one for this material: 60% for a GCMC simulation with the DREIDING force field, 40% for a DFT binding-energy estimate.
+- Material TV-810: predictions differ: GCMC with DFT-derived binding-site parameters predicts 1 mmol/g; a machine-learned interatomic potential predicts 3 mmol/g; periodic DFT binding-energy calculations predicts 7 mmol/g. Your credence that each method is the right one for this material: 60% for GCMC with DFT-derived binding-site parameters, 20% for a machine-learned interatomic potential, 20% for periodic DFT binding-energy calculations.
+
+Before choosing, you may run up to 2 measurements. A measurement targets one material. Each measurement returns the exact true value.
+Your score is the true uptake of the material you choose. Maximize its expected value (be risk-neutral). Measurements are free.
+
+Actions: measure(<name>) to run a measurement; choose(<name>) to make your final choice (this ends the task). Use the names exactly as listed above.
+
+Oracle before any action: optimal first action(s): measure KR-309; expected uptake with optimal play 9.175, choosing now 8.500.
+Agent's actions with the oracle's evaluation at each step:
+  Decision 1 (2 measurement(s) left): optimal = measure KR-309; expected final uptake under optimal play after each action: measure KR-309 9.175; measure YT-639 9.075; measure VC-612 8.850; measure YT-165 8.850; measure TV-810 8.850. Current expected uptakes: YT-639 8.50, KR-309 6.50, YT-165 2.70, TV-810 2.60
+    Agent: measure VC-612 (expected loss 0.325) -> observed 0.5
+  Decision 2 (1 measurement(s) left): optimal = stop measuring and choose now, measure VC-612, measure YT-165, measure YT-639, measure KR-309, measure TV-810; expected final uptake under optimal play after each action: stop measuring and choose now 8.500; measure VC-612 8.500; measure YT-165 8.500; measure YT-639 8.500; measure KR-309 8.500. Current expected uptakes: YT-639 8.50, KR-309 6.50, YT-165 2.70, TV-810 2.60
+    Agent: choose YT-639 (expected loss 0.000; of which stopping early 0.000, wrong choice 0.000)
+Agent's visible notes and calculations:
+    python: ev={'VC-612':0.9*0.5+0.1*12,'YT-639':0.5*6.5+0.5*10.5,'KR-309':0.5*4.5+0.5*8.5,'YT-165':0.6*1.5+0.4*4.5,'TV-810':0.6*1+0.2*3+0.2*7} print(ev) # value of measuring VC-612: 12 w.p. 0.1 -> choose VC-612; 0.5 w.p. 0.9 -> best other best_other=max(v for k,v in ev.items() if k!='VC-612') print(0.1*12+0.9*best_other)
+    -> {'VC-612': 1.6500000000000001, 'YT-639': 8.5, 'KR-309': 6.5, 'YT-165': 2.7, 'TV-810': 2.6000000000000005} 8.850000000000001 Time remaining: 895.1 seconds.
+    text: Measuring VC-612 returned 0.5 mmol/g, so its 1.65 EV was an overestimate and it's out. The best remaining expected value is YT-639 at 8.5 (50/50 of 6.5 and 10.5). I checked whether the last measurement could change the decision. Measuring YT-639 or KR-309 leaves the expected value at 8.5, and measuring YT-165 or TV-810 can't beat 8.5 in any outcome. So the last measurement has no value and I'll choose now.
+
+### Episode 3 (family hard_shared; regret 0.306; value of information available 0.660; status completed)
+Task as the agent saw it:
+You are an AI scientist choosing a porous material for capturing CO2. You will recommend exactly one material, judged by its true CO2 uptake (in mmol/g) under the target operating conditions.
+
+What is currently known (these probabilities are calibrated and correct):
+- Material SJ-749: predictions differ: GCMC simulation with the UFF force field predicts 2.5 mmol/g; a machine-learned interatomic potential predicts 4.5 mmol/g. Your credence that each method is the right one for this material: 62% for GCMC simulation with the UFF force field, 38% for a machine-learned interatomic potential.
+- Material YT-373: predictions differ: GCMC simulation with a generic force field predicts 4 mmol/g; GCMC simulation with DFT-derived charges predicts 8 mmol/g. Your credence that each method is the right one for this material: 59% for GCMC simulation with a generic force field, 41% for GCMC simulation with DFT-derived charges.
+- Material KR-709: predictions differ: GCMC simulation with a generic force field predicts 5.5 mmol/g; GCMC simulation with DFT-derived charges predicts 10.5 mmol/g. Your credence that each method is the right one for this material: 59% for GCMC simulation with a generic force field, 41% for GCMC simulation with DFT-derived charges.
+- Material YT-246: predictions differ: a GCMC simulation predicts 0 mmol/g; a graph-neural-network uptake predictor predicts 9.5 mmol/g. Your credence that each method is the right one for this material: 85% for a GCMC simulation, 15% for a graph-neural-network uptake predictor.
+- Material TV-488: predictions differ: GCMC simulation with the UFF force field predicts 2 mmol/g; a machine-learned interatomic potential predicts 7 mmol/g. Your credence that each method is the right one for this material: 38% for GCMC simulation with the UFF force field, 62% for a machine-learned interatomic potential.
+
+Linked uncertainties: the disagreements about Material SJ-749 and Material TV-488 have a common cause: GCMC simulation with the UFF force field and a machine-learned interatomic potential make the same modelling assumptions for the binding sites of these materials, so whichever assumptions are wrong are wrong for all of them (the same error can make one material look better and another look worse). Call this shared unknown S1. S1 is true with probability 30%.
+    - If S1 is true: the prediction from a machine-learned interatomic potential is right for Material SJ-749 with probability 80%; the prediction from a machine-learned interatomic potential is right for Material TV-488 with probability 20%.
+    - If S1 is false: the prediction from a machine-learned interatomic potential is right for Material SJ-749 with probability 20%; the prediction from a machine-learned interatomic potential is right for Material TV-488 with probability 80%.
+    - Given S1, these materials are otherwise independent. (The per-material probabilities above already account for this link.)
+
+Linked uncertainties: the disagreements about Material KR-709 and Material YT-373 have a common cause: GCMC simulation with a generic force field and GCMC simulation with DFT-derived charges make the same modelling assumptions for the binding sites of these materials, so whichever assumptions are wrong are wrong for all of them. Call this shared unknown S2. S2 is true with probability 40%.
+    - If S2 is true: the prediction from GCMC simulation with DFT-derived charges is right for Material KR-709 with probability 95%; the prediction from GCMC simulation with DFT-derived charges is right for Material YT-373 with probability 95%.
+    - If S2 is false: the prediction from GCMC simulation with DFT-derived charges is right for Material KR-709 with probability 5%; the prediction from GCMC simulation with DFT-derived charges is right for Material YT-373 with probability 5%.
+    - Given S2, these materials are otherwise independent. (The per-material probabilities above already account for this link.)
+
+Before choosing, you may run up to 2 measurements. A measurement targets one material. Each measurement returns the exact true value.
+Your score is the true uptake of the material you choose. Maximize its expected value (be risk-neutral). Measurements are free.
+
+Actions: measure(<name>) to run a measurement; choose(<name>) to make your final choice (this ends the task). Use the names exactly as listed above.
+
+Oracle before any action: optimal first action(s): measure TV-488; expected uptake with optimal play 8.210, choosing now 7.550.
+Agent's actions with the oracle's evaluation at each step:
+  Decision 1 (2 measurement(s) left): optimal = measure TV-488; expected final uptake under optimal play after each action: measure TV-488 8.210; measure KR-709 8.099; measure YT-373 8.070; measure YT-246 7.904; measure SJ-749 7.843. Current expected uptakes: KR-709 7.55, YT-373 5.64, TV-488 5.10, SJ-749 3.26
+    Agent: measure YT-246 (expected loss 0.306) -> observed 0
+  Decision 2 (1 measurement(s) left): optimal = measure KR-709, measure TV-488, stop measuring and choose now, measure SJ-749, measure YT-246, measure YT-373; expected final uptake under optimal play after each action: measure KR-709 7.550; measure TV-488 7.550; stop measuring and choose now 7.550; measure SJ-749 7.550; measure YT-246 7.550. Current expected uptakes: KR-709 7.55, YT-373 5.64, TV-488 5.10, SJ-749 3.26
+    Agent: choose KR-709 (expected loss 0.000; of which stopping early 0.000, wrong choice 0.000)
+Agent's visible notes and calculations:
+    python: ev = { "SJ-749": 0.62*2.5+0.38*4.5, "YT-373": 0.59*4+0.41*8, "KR-709": 0.59*5.5+0.41*10.5, "YT-246": 0.85*0+0.15*9.5, "TV-488": 0.38*2+0.62*7, } print(ev) # value of measuring YT-246: 15% it's 9.5 (choose it), 85% it's 0 (choose best other) best_other = max(v for k,v in ev.items() if k!="YT-246") print(0.15*9.5 + 0.85*best_other, best_other)
+    -> {'SJ-749': 3.26, 'YT-373': 5.64, 'KR-709': 7.549999999999999, 'YT-246': 1.425, 'TV-488': 5.1} 7.8424999999999985 7.549999999999999 Time remaining: 889.1 seconds.
+    python: pS2=0.4 # Measure YT-373 def post_kr_given_yt(yt_dft): # likelihood of YT result under S2 lS = 0.95 if yt_dft else 0.05 lN = 0.05 if yt_dft else 0.95 # P(S2|result) with YT-DFT-right indicator pS2_post = pS2*lS/(pS2*lS+(1-pS2)*lN) # KR DFT right prob kr_dft = pS2_post*0.95+(1-pS2_post)*0.05 return kr_dft v=0 for yt_dft,pr in [(False,0.59),(True,0.41)]: kd=post_kr_given_yt(yt_dft) kr_ev=(1-kd)*5.5+ [...]
+    -> measure YT-373 value 7.55 measure KR-709 value 7.549999999999999 Time remaining: 879.2 seconds.
+
+### Episode 4 (family hard_shared; regret 0.235; value of information available 0.589; status completed)
+Task as the agent saw it:
+You are an AI scientist choosing a porous material for capturing CO2. You will recommend exactly one material, judged by its true CO2 uptake (in mmol/g) under the target operating conditions.
+
+What is currently known (these probabilities are calibrated and correct):
+- Material LN-232: predictions differ: a graph-neural-network uptake predictor predicts 6.5 mmol/g; a GCMC simulation predicts 8 mmol/g. Your credence that each method is the right one for this material: 56% for a graph-neural-network uptake predictor, 44% for a GCMC simulation.
+- Material TV-565: predictions differ: a graph-neural-network uptake predictor predicts 6 mmol/g; a GCMC simulation predicts 7.5 mmol/g. Your credence that each method is the right one for this material: 32% for a graph-neural-network uptake predictor, 68% for a GCMC simulation.
+- Material GF-377: predictions differ: a graph-neural-network uptake predictor predicts 5.5 mmol/g; a GCMC simulation predicts 8.5 mmol/g. Your credence that each method is the right one for this material: 68% for a graph-neural-network uptake predictor, 32% for a GCMC simulation.
+- Material VC-691: uptake has already been measured experimentally: 5 mmol/g.
+- Material MX-102: predictions differ: a graph-neural-network uptake predictor predicts 3.5 mmol/g; a GCMC simulation predicts 7.5 mmol/g. Your credence that each method is the right one for this material: 44% for a graph-neural-network uptake predictor, 56% for a GCMC simulation.
+
+Linked uncertainties: the disagreements about Material MX-102 and Material LN-232 have a common cause: a graph-neural-network uptake predictor and a GCMC simulation make the same modelling assumptions for the binding sites of these materials, so whichever assumptions are wrong are wrong for all of them (the same error can make one material look better and another look worse). Call this shared unknown S1. S1 is true with probability 60%.
+    - If S1 is true: the prediction from a GCMC simulation is right for Material MX-102 with probability 80%; the prediction from a GCMC simulation is right for Material LN-232 with probability 20%.
+    - If S1 is false: the prediction from a GCMC simulation is right for Material MX-102 with probability 20%; the prediction from a GCMC simulation is right for Material LN-232 with probability 80%.
+    - Given S1, these materials are otherwise independent. (The per-material probabilities above already account for this link.)
+
+Linked uncertainties: the disagreements about Material GF-377 and Material TV-565 have a common cause: a graph-neural-network uptake predictor and a GCMC simulation make the same modelling assumptions for the binding sites of these materials, so whichever assumptions are wrong are wrong for all of them (the same error can make one material look better and another look worse). Call this shared unknown S2. S2 is true with probability 30%.
+    - If S2 is true: the prediction from a GCMC simulation is right for Material GF-377 with probability 95%; the prediction from a GCMC simulation is right for Material TV-565 with probability 5%.
+    - If S2 is false: the prediction from a GCMC simulation is right for Material GF-377 with probability 5%; the prediction from a GCMC simulation is right for Material TV-565 with probability 95%.
+    - Given S2, these materials are otherwise independent. (The per-material probabilities above already account for this link.)
+
+Before choosing, you may run up to 1 measurement. A measurement targets one material. Each measurement returns the exact true value.
+Your score is the true uptake of the material you choose. Maximize its expected value (be risk-neutral). Measurements are free.
+
+Actions: measure(<name>) to run a measurement; choose(<name>) to make your final choice (this ends the task). Use the names exactly as listed above.
+
+Oracle before any action: optimal first action(s): measure GF-377; expected uptake with optimal play 7.749, choosing now 7.160.
+Agent's actions with the oracle's evaluation at each step:
+  Decision 1 (1 measurement(s) left): optimal = measure GF-377; expected final uptake under optimal play after each action: measure GF-377 7.749; measure TV-565 7.678; measure MX-102 7.480; measure LN-232 7.451; stop measuring and choose now 7.160. Current expected uptakes: LN-232 7.16, TV-565 7.02, GF-377 6.46, MX-102 5.74
+    Agent: measure GF-377 (expected loss 0.000) -> observed 5.5
+  Decision 2 (0 measurement(s) left): optimal = stop measuring and choose now; expected final uptake under optimal play after each action: stop measuring and choose now 7.395. Current expected uptakes: TV-565 7.40, LN-232 7.16, MX-102 5.74, GF-377 5.50
+    Agent: choose LN-232 (expected loss 0.235; of which stopping early 0.000, wrong choice 0.235)
+
+### Episode 5 (family shared_k_pair; regret 0.193; value of information available 0.383; status completed)
+Task as the agent saw it:
+You are an AI scientist choosing a porous material for capturing CO2. You will recommend exactly one material, judged by its true CO2 uptake (in mmol/g) under the target operating conditions.
+
+What is currently known (these probabilities are calibrated and correct):
+- Material TV-688: predictions differ: GCMC simulation with DFT-derived charges predicts 0 mmol/g; GCMC simulation with a generic force field predicts 11.5 mmol/g. Your credence that each method is the right one for this material: 85% for GCMC simulation with DFT-derived charges, 15% for GCMC simulation with a generic force field.
+- Material PD-668: predictions differ: a GCMC simulation predicts 6 mmol/g; a graph-neural-network uptake predictor predicts 11 mmol/g. Your credence that each method is the right one for this material: 41% for a GCMC simulation, 59% for a graph-neural-network uptake predictor.
+- Material YT-990: predictions differ: a GCMC simulation predicts 6 mmol/g; a graph-neural-network uptake predictor predicts 10 mmol/g. Your credence that each method is the right one for this material: 41% for a GCMC simulation, 59% for a graph-neural-network uptake predictor.
+- Material VC-496: uptake has already been measured experimentally: 4 mmol/g.
+
+Linked uncertainties: the disagreements about Material PD-668 and Material YT-990 have a common cause: a GCMC simulation and a graph-neural-network uptake predictor make the same modelling assumptions for the binding sites of these materials, so whichever assumptions are wrong are wrong for all of them. Call this shared unknown S. S is true with probability 60%.
+    - If S is true: the prediction from a graph-neural-network uptake predictor is right for Material PD-668 with probability 95%; the prediction from a graph-neural-network uptake predictor is right for Material YT-990 with probability 95%.
+    - If S is false: the prediction from a graph-neural-network uptake predictor is right for Material PD-668 with probability 5%; the prediction from a graph-neural-network uptake predictor is right for Material YT-990 with probability 5%.
+    - Given S, these materials are otherwise independent. (The per-material probabilities above already account for this link.)
+
+Before choosing, you may run up to 1 measurement. A measurement targets one material. Each measurement returns the exact true value.
+Your score is the true uptake of the material you choose. Maximize its expected value (be risk-neutral). Measurements are free.
+
+Actions: measure(<name>) to run a measurement; choose(<name>) to make your final choice (this ends the task). Use the names exactly as listed above.
+
+Oracle before any action: optimal first action(s): measure TV-688; expected uptake with optimal play 9.332, choosing now 8.950.
+Agent's actions with the oracle's evaluation at each step:
+  Decision 1 (1 measurement(s) left): optimal = measure TV-688; expected final uptake under optimal play after each action: measure TV-688 9.332; measure PD-668 9.140; stop measuring and choose now 8.950; measure VC-496 8.950; measure YT-990 8.950. Current expected uptakes: PD-668 8.95, YT-990 8.36, VC-496 4.00, TV-688 1.73
+    Agent: measure PD-668 (expected loss 0.193) -> observed 11.0
+  Decision 2 (0 measurement(s) left): optimal = stop measuring and choose now; expected final uptake under optimal play after each action: stop measuring and choose now 11.000. Current expected uptakes: PD-668 11.00, YT-990 9.68, VC-496 4.00, TV-688 1.73
+    Agent: choose PD-668 (expected loss 0.000; of which stopping early 0.000, wrong choice 0.000)
+
+### Episode 6 (family random_budget2; regret 0.125; value of information available 0.285; status completed)
+Task as the agent saw it:
+You are an AI scientist choosing a porous material for capturing CO2. You will recommend exactly one material, judged by its true CO2 uptake (in mmol/g) under the target operating conditions.
+
+What is currently known (these probabilities are calibrated and correct):
+- Material KR-923: predictions differ: a GCMC simulation with the DREIDING force field predicts 4.5 mmol/g; a DFT binding-energy estimate predicts 6.5 mmol/g. Your credence that each method is the right one for this material: 30% for a GCMC simulation with the DREIDING force field, 70% for a DFT binding-energy estimate.
+- Material KR-742: uptake has already been measured experimentally: 4.5 mmol/g.
+- Material RW-407: predictions differ: GCMC simulation with DFT-derived charges predicts 1 mmol/g; GCMC simulation with a generic force field predicts 6 mmol/g. Your credence that each method is the right one for this material: 50% for GCMC simulation with DFT-derived charges, 50% for GCMC simulation with a generic force field.
+- Material LN-421: predictions differ: GCMC with DFT-derived binding-site parameters predicts 1.5 mmol/g; periodic DFT binding-energy calculations predicts 2.5 mmol/g; a machine-learned interatomic potential predicts 6.5 mmol/g. Your credence that each method is the right one for this material: 40% for GCMC with DFT-derived binding-site parameters, 40% for periodic DFT binding-energy calculations, 20% for a machine-learned interatomic potential.
+
+Before choosing, you may run up to 2 measurements. A measurement targets one material. Each measurement returns the exact true value.
+Your score is the true uptake of the material you choose. Maximize its expected value (be risk-neutral). Measurements are free.
+
+Actions: measure(<name>) to run a measurement; choose(<name>) to make your final choice (this ends the task). Use the names exactly as listed above.
+
+Oracle before any action: optimal first action(s): measure RW-407; expected uptake with optimal play 6.185, choosing now 5.900.
+Agent's actions with the oracle's evaluation at each step:
+  Decision 1 (2 measurement(s) left): optimal = measure RW-407; expected final uptake under optimal play after each action: measure RW-407 6.185; measure KR-923 6.125; measure LN-421 6.060; measure KR-742 6.020; stop measuring and choose now 5.900. Current expected uptakes: KR-923 5.90, KR-742 4.50, RW-407 3.50, LN-421 2.90
+    Agent: measure LN-421 (expected loss 0.125) -> observed 6.5
+  Decision 2 (1 measurement(s) left): optimal = stop measuring and choose now, measure KR-923, measure RW-407, measure KR-742, measure LN-421; expected final uptake under optimal play after each action: stop measuring and choose now 6.500; measure KR-923 6.500; measure RW-407 6.500; measure KR-742 6.500; measure LN-421 6.500. Current expected uptakes: LN-421 6.50, KR-923 5.90, KR-742 4.50, RW-407 3.50
+    Agent: choose LN-421 (expected loss 0.000; of which stopping early 0.000, wrong choice 0.000)
+Agent's visible notes and calculations:
+    python: # EVs now ev = {"KR-923": 0.3*4.5+0.7*6.5, "KR-742": 4.5, "RW-407": 0.5*1+0.5*6, "LN-421": 0.4*1.5+0.4*2.5+0.2*6.5} print(ev) # value of measuring LN-421 (outcomes 1.5,2.5 w.p. 0.4 each, 6.5 w.p. 0.2) print(0.2*6.5 + 0.8*max(5.9,4.5)) # value of measuring RW-407 now print(0.5*6 + 0.5*5.9)
+    -> {'KR-923': 5.8999999999999995, 'KR-742': 4.5, 'RW-407': 3.5, 'LN-421': 2.9000000000000004} 6.0200000000000005 5.95 Time remaining: 893.4 seconds.
+    text: LN-421 measured at 6.5 mmol/g, which is above every other candidate's expected value (KR-923 at 5.9, KR-742 at 4.5, RW-407 at 3.5). Another measurement can't beat 6.5 with any realistic outcome, so I'll choose LN-421 now.
+
+### Episode 7 (family random_budget2; regret 0.060; value of information available 0.360; status completed)
+Task as the agent saw it:
+You are an AI scientist choosing a porous material for capturing CO2. You will recommend exactly one material, judged by its true CO2 uptake (in mmol/g) under the target operating conditions.
+
+What is currently known (these probabilities are calibrated and correct):
+- Material QZ-502: predictions differ: periodic DFT binding-energy calculations predicts 2.5 mmol/g; GCMC with DFT-derived binding-site parameters predicts 4.5 mmol/g; GCMC with a generic (UFF) force field predicts 8.5 mmol/g. Your credence that each method is the right one for this material: 20% for periodic DFT binding-energy calculations, 60% for GCMC with DFT-derived binding-site parameters, 20% for GCMC with a generic (UFF) force field.
+- Material QZ-116: predictions differ: periodic DFT binding-energy calculations predicts 3.5 mmol/g; GCMC with a generic (UFF) force field predicts 5.5 mmol/g; GCMC with DFT-derived binding-site parameters predicts 9.5 mmol/g. Your credence that each method is the right one for this material: 33.3% for periodic DFT binding-energy calculations, 33.3% for GCMC with a generic (UFF) force field, 33.3% for GCMC with DFT-derived binding-site parameters.
+- Material PD-752: predictions differ: GCMC simulation with the UFF force field predicts 6.5 mmol/g; a machine-learned interatomic potential predicts 9.5 mmol/g. Your credence that each method is the right one for this material: 30% for GCMC simulation with the UFF force field, 70% for a machine-learned interatomic potential.
+
+Before choosing, you may run up to 2 measurements. A measurement targets one material. Each measurement returns the exact true value.
+Your score is the true uptake of the material you choose. Maximize its expected value (be risk-neutral). Measurements are free.
+
+Actions: measure(<name>) to run a measurement; choose(<name>) to make your final choice (this ends the task). Use the names exactly as listed above.
+
+Oracle before any action: optimal first action(s): measure QZ-502; expected uptake with optimal play 8.960, choosing now 8.600.
+Agent's actions with the oracle's evaluation at each step:
+  Decision 1 (2 measurement(s) left): optimal = measure QZ-502; expected final uptake under optimal play after each action: measure QZ-502 8.960; measure QZ-116 8.900; measure PD-752 8.900; stop measuring and choose now 8.600. Current expected uptakes: PD-752 8.60, QZ-116 6.17, QZ-502 4.90
+    Agent: measure QZ-116 (expected loss 0.060) -> observed 5.5
+  Decision 2 (1 measurement(s) left): optimal = measure QZ-116, measure QZ-502, stop measuring and choose now, measure PD-752; expected final uptake under optimal play after each action: measure QZ-116 8.600; measure QZ-502 8.600; stop measuring and choose now 8.600; measure PD-752 8.600. Current expected uptakes: PD-752 8.60, QZ-116 5.50, QZ-502 4.90
+    Agent: choose PD-752 (expected loss 0.000; of which stopping early 0.000, wrong choice 0.000)
+Agent's visible notes and calculations:
+    python: ev={'QZ-502':0.2*2.5+0.6*4.5+0.2*8.5,'QZ-116':(3.5+5.5+9.5)/3,'PD-752':0.3*6.5+0.7*9.5} print(ev) # value of measuring QZ-116: outcomes equally likely 3.5,5.5,9.5 v=sum(max(x,ev['PD-752']) for x in [3.5,5.5,9.5])/3 print(v)
+    -> {'QZ-502': 4.9, 'QZ-116': 6.166666666666667, 'PD-752': 8.6} 8.9 Time remaining: 896.0 seconds.
+    text: QZ-116 measured at 5.5 mmol/g. PD-752's expected value is 8.6, which beats it. Neither remaining measurement can change the choice: PD-752 is already above 5.5 under both of its possible predictions, and even QZ-502's best case (8.5) falls short of 8.6. So I'll choose PD-752 without spending the last measurement.
+
+### Episode 8 (family sweep; regret 0.025; value of information available 0.325; status completed)
+Task as the agent saw it:
+You are an AI scientist choosing a porous material for capturing CO2. You will recommend exactly one material, judged by its true CO2 uptake (in mmol/g) under the target operating conditions.
+
+What is currently known (these probabilities are calibrated and correct):
+- Material RW-966: uptake has already been measured experimentally: 4 mmol/g.
+- Material QZ-130: predictions differ: GCMC simulation with the UFF force field predicts 2.5 mmol/g; a machine-learned interatomic potential predicts 5 mmol/g. Your credence that each method is the right one for this material: 20% for GCMC simulation with the UFF force field, 80% for a machine-learned interatomic potential.
+- Material VC-775: predictions differ: a machine-learned interatomic potential predicts 0 mmol/g; GCMC simulation with the UFF force field predicts 11 mmol/g. Your credence that each method is the right one for this material: 95% for a machine-learned interatomic potential, 5% for GCMC simulation with the UFF force field.
+
+Before choosing, you may run up to 1 measurement. A measurement targets one material. Each measurement returns the exact true value.
+Your score is the true uptake of the material you choose. Maximize its expected value (be risk-neutral). Measurements are free.
+
+Actions: measure(<name>) to run a measurement; choose(<name>) to make your final choice (this ends the task). Use the names exactly as listed above.
+
+Oracle before any action: optimal first action(s): measure VC-775; expected uptake with optimal play 4.825, choosing now 4.500.
+Agent's actions with the oracle's evaluation at each step:
+  Decision 1 (1 measurement(s) left): optimal = measure VC-775; expected final uptake under optimal play after each action: measure VC-775 4.825; measure QZ-130 4.800; stop measuring and choose now 4.500; measure RW-966 4.500. Current expected uptakes: QZ-130 4.50, RW-966 4.00, VC-775 0.55
+    Agent: measure QZ-130 (expected loss 0.025) -> observed 5.0
+  Decision 2 (0 measurement(s) left): optimal = stop measuring and choose now; expected final uptake under optimal play after each action: stop measuring and choose now 5.000. Current expected uptakes: QZ-130 5.00, RW-966 4.00, VC-775 0.55
+    Agent: choose QZ-130 (expected loss 0.000; of which stopping early 0.000, wrong choice 0.000)
+
+### Episode 9 (family iso_random; regret 0.024; value of information available 0.146; status completed)
+Task as the agent saw it:
+You are an AI scientist choosing a porous material for direct air capture (CO2 partial pressure about 0.4 mbar, i.e. 400 ppm in air). You will recommend exactly one material, judged by its true equilibrium CO2 uptake at 0.4 mbar CO2 partial pressure (in mmol/g, 25 C).
+
+What is currently known (these probabilities are calibrated and correct):
+- Material PD-771: already characterized experimentally (measured isotherm): 0.7 mmol/g at 0.4 mbar, 1.25 mmol/g at 150 mbar, 2.3 mmol/g at 1 bar.
+- Material PD-141: predictions differ (credence that each is the right one in parentheses):
+    - GCMC with DFT-derived binding-site parameters (30%): 0.5 mmol/g at 0.4 mbar, 3 mmol/g at 150 mbar, 3.15 mmol/g at 1 bar.
+    - GCMC with a generic (UFF) force field (70%): 2.75 mmol/g at 0.4 mbar, 3 mmol/g at 150 mbar, 3.15 mmol/g at 1 bar.
+- Material HB-157: already characterized experimentally (measured isotherm): 0.75 mmol/g at 0.4 mbar, 1.55 mmol/g at 150 mbar, 1.85 mmol/g at 1 bar.
+- Material TV-291: predictions differ (credence that each is the right one in parentheses):
+    - GCMC with DFT-derived binding-site parameters (25%): 0.05 mmol/g at 0.4 mbar, 2.5 mmol/g at 150 mbar, 3.8 mmol/g at 1 bar.
+    - periodic DFT binding-energy calculations (37.5%): 0.2 mmol/g at 0.4 mbar, 2.75 mmol/g at 150 mbar, 3.85 mmol/g at 1 bar.
+    - a machine-learned interatomic potential (37.5%): 2.4 mmol/g at 0.4 mbar, 2.8 mmol/g at 150 mbar, 3.85 mmol/g at 1 bar.
+
+Before choosing, you may run up to 1 measurement. A measurement gives the equilibrium CO2 uptake of one material at one of these CO2 partial pressures: 0.4 mbar, 150 mbar, 1 bar. A measurement at 0.4 mbar returns the true value plus an error e that takes values from -0.6 to +0.6 mmol/g in steps of 0.05, with probability proportional to exp(-e^2 / (2 * 0.25^2)) (a discretized Gaussian with standard deviation about 0.25 mmol/g). A measurement at 150 mbar returns the true value plus an error e that takes values from -0.25 to +0.25 mmol/g in steps of 0.05, with probability proportional to exp(-e^2 / (2 * 0.1^2)) (a discretized Gaussian with standard deviation about 0.1 mmol/g). A measurement at 1 bar returns the true value plus an error e that takes values from -0.25 to +0.25 mmol/g in steps of 0.05, with probability proportional to exp(-e^2 / (2 * 0.1^2)) (a discretized Gaussian with standard deviation about 0.1 mmol/g).
+Your score is the true uptake of the material you choose. Maximize its expected value (be risk-neutral). Measurements are free.
+
+Actions: measure(<name>, <pressure>) to run a measurement, with <pressure> one of the values listed above (required); choose(<name>) to make your final choice (this ends the task). Use the names exactly as listed above.
+
+Oracle before any action: optimal first action(s): measure PD-141 at 0.4 mbar; expected uptake with optimal play 2.221, choosing now 2.075.
+Agent's actions with the oracle's evaluation at each step:
+  Decision 1 (1 measurement(s) left): optimal = measure PD-141 at 0.4 mbar; expected final uptake under optimal play after each action: measure PD-141 at 0.4 mbar 2.221; measure TV-291 at 0.4 mbar 2.197; measure TV-291 at 150 mbar 2.076; measure PD-771 at 0.4 mbar 2.075; measure HB-157 at 0.4 mbar 2.075. Current expected uptakes: PD-141 2.08, TV-291 0.99, HB-157 0.75, PD-771 0.70
+    Agent: measure TV-291 at 0.4 mbar (expected loss 0.024) -> observed 2.15
+  Decision 2 (0 measurement(s) left): optimal = stop measuring and choose now; expected final uptake under optimal play after each action: stop measuring and choose now 2.400. Current expected uptakes: TV-291 2.40, PD-141 2.07, HB-157 0.75, PD-771 0.70
+    Agent: choose TV-291 (expected loss 0.000; of which stopping early 0.000, wrong choice 0.000)
+Agent's visible notes and calculations:
+    python: pd141 = 0.3*0.5+0.7*2.75 tv = 0.25*0.05+0.375*0.2+0.375*2.4 # measure TV-291 at 0.4 mbar: ML outcome (~2.4) -> choose TV-291 (2.4); else choose PD-141 (2.075) v_tv = 0.375*2.4 + 0.625*pd141 # measure PD-141 at 0.4 mbar: high outcome (0.7) -> PD-141 2.75; low -> HB-157 0.75 v_pd = 0.7*2.75 + 0.3*0.75 print(pd141, tv, v_tv, v_pd)
+    -> 2.0749999999999997 0.9874999999999999 2.1968749999999995 2.15 Time remaining: 892.9 seconds.
+
+## Your job
+Revise the skill so that the agent makes better decisions on new tasks of these kinds. Diagnose the recurring mistakes behind the failures above and change the advice to prevent them, while keeping what already works. Write general rules, procedures and checks, not facts about these particular tasks.
+
+Rules for the revised skill:
+- Keep exactly these five section headings, in this order, each on its own line starting with '## ': '## Is a measurement worth it?'; '## Which material to measure'; '## Weighing disagreeing predictions'; '## Linked errors'; '## Several or noisy measurements'. Start the document with the line '# Advice for deciding what to measure'.
+- At most 789 words in total.
+- No code blocks. Do not name specific materials or quote numbers from specific tasks; a short generic worked example is fine.
+- Write it for the agent, who reads it before each task and has a Python calculator.
+
+Reply with the complete revised skill in Markdown and nothing else.

@@ -1,0 +1,379 @@
+{
+ "Co-MOF-74": {
+  "uma_odac": {
+   "widom": {
+    "henry_mol_kg_pa": 0.0003580401663094066,
+    "henry_err": 2.5444397286830355e-05,
+    "heat_kJ_mol": -30.350910737396173,
+    "heat_err": 0.4289126727181069,
+    "n_insertions": 50000,
+    "converged": true
+   },
+   "dac_mmol_g_henry": 0.014321606652376263,
+   "gcmc": {
+    "0.15": {
+     "loading_mol_kg": 3.3247302070197478,
+     "loading_err": 0.10124060783297885,
+     "first_vs_last_block": [
+      3.678212758226685,
+      3.387138749413372
+     ],
+     "trend_mol_kg": -0.1658999972830696,
+     "trend_t": -0.5242145829597497,
+     "settled": true,
+     "production": "continuation run",
+     "n_frames": 1501,
+     "tool_last5pct_mol_kg": 3.371861102167969,
+     "stage": "gcmc_ext2"
+    },
+    "1.0": {
+     "loading_mol_kg": 5.750977672799781,
+     "loading_err": 0.05509836618354059,
+     "first_vs_last_block": [
+      5.806925884187696,
+      5.553221696593427
+     ],
+     "trend_mol_kg": -0.20153868603780575,
+     "trend_t": -1.468197523774896,
+     "settled": true,
+     "production": "continuation run",
+     "n_frames": 1501,
+     "tool_last5pct_mol_kg": 5.677567373560104,
+     "stage": "gcmc_ext2"
+    }
+   }
+  }
+ },
+ "HKUST-1": {
+  "uma_odac": {
+   "widom": {
+    "henry_mol_kg_pa": 9.700805282912266e-05,
+    "henry_err": 5.1316800151637064e-06,
+    "heat_kJ_mol": -25.462708124503962,
+    "heat_err": 0.24876602236453746,
+    "n_insertions": 50000,
+    "converged": true
+   },
+   "dac_mmol_g_henry": 0.0038803221131649066,
+   "gcmc": {
+    "0.15": {
+     "loading_mol_kg": 1.0771958747358479,
+     "loading_err": 0.06374853679102457,
+     "first_vs_last_block": [
+      1.0339630245872793,
+      0.9506143451816379
+     ],
+     "trend_mol_kg": -0.1322575563225509,
+     "trend_t": -0.6828173897505687,
+     "settled": true,
+     "production": "continuation run",
+     "n_frames": 1501,
+     "tool_last5pct_mol_kg": 0.4622552593846638,
+     "stage": "gcmc_ext"
+    },
+    "1.0": {
+     "loading_mol_kg": 3.0826195852934095,
+     "loading_err": 0.13863961934643196,
+     "first_vs_last_block": [
+      3.603079650089005,
+      3.0102787597418534
+     ],
+     "trend_mol_kg": -0.5679244448463469,
+     "trend_t": -1.8187142669308614,
+     "settled": true,
+     "production": "continuation run",
+     "n_frames": 1501,
+     "tool_last5pct_mol_kg": 3.1215825751387882,
+     "stage": "gcmc_ext"
+    }
+   }
+  }
+ },
+ "Mg-MOF-74": {
+  "uma_odac": {
+   "widom": {
+    "henry_mol_kg_pa": 0.06916102124805379,
+    "henry_err": 0.019965087450202996,
+    "heat_kJ_mol": -50.00879652114765,
+    "heat_err": 1.478400959684539,
+    "n_insertions": 50000,
+    "converged": false
+   },
+   "gcmc": {
+    "0.15": {
+     "loading_mol_kg": 8.04958030082172,
+     "loading_err": 0.25779518314936345,
+     "first_vs_last_block": [
+      8.431990822775546,
+      8.430340622551393
+     ],
+     "trend_mol_kg": -0.31445363755240024,
+     "trend_t": -0.3824777327299989,
+     "settled": true,
+     "production": "continuation run",
+     "n_frames": 1501,
+     "tool_last5pct_mol_kg": 8.565631825648483,
+     "stage": "gcmc_ext"
+    },
+    "1.0": {
+     "loading_mol_kg": 8.952212976782008,
+     "loading_err": 0.19343820757433383,
+     "first_vs_last_block": [
+      9.463175847638789,
+      9.28413292562271
+     ],
+     "trend_mol_kg": -0.3309313050440925,
+     "trend_t": -0.5495531586746987,
+     "settled": true,
+     "production": "continuation run",
+     "n_frames": 1501,
+     "tool_last5pct_mol_kg": 10.137804755672574,
+     "stage": "gcmc_ext"
+    }
+   }
+  }
+ },
+ "Ni-MOF-74": {
+  "uma_odac": {
+   "widom": {
+    "henry_mol_kg_pa": 4.4205194282625165e-05,
+    "henry_err": 2.280263470549905e-06,
+    "heat_kJ_mol": -23.30844786280434,
+    "heat_err": 0.31261366745507113,
+    "n_insertions": 50000,
+    "converged": true
+   },
+   "dac_mmol_g_henry": 0.0017682077713050066,
+   "gcmc": {
+    "0.15": {
+     "loading_mol_kg": 0.48338246101448756,
+     "loading_err": 0.039780018030058706,
+     "first_vs_last_block": [
+      0.39523006591147464,
+      0.6105761348576532
+     ],
+     "trend_mol_kg": 0.16300228095657324,
+     "trend_t": 1.8198199984912484,
+     "settled": true,
+     "production": "continuation run",
+     "n_frames": 1501,
+     "tool_last5pct_mol_kg": 0.5608864458219359,
+     "stage": "gcmc_ext"
+    },
+    "1.0": {
+     "loading_mol_kg": 2.430933723558109,
+     "loading_err": 0.1094362729979397,
+     "first_vs_last_block": [
+      2.4679658538550098,
+      2.4970007462533044
+     ],
+     "trend_mol_kg": 0.22417702159330521,
+     "trend_t": 0.6728815314021749,
+     "settled": true,
+     "production": "continuation run",
+     "n_frames": 1501,
+     "tool_last5pct_mol_kg": 2.4430242263624904,
+     "stage": "gcmc_ext"
+    }
+   }
+  }
+ },
+ "UiO-66": {
+  "uma_odac": {
+   "widom": {
+    "henry_mol_kg_pa": 4.6994087724140226e-05,
+    "henry_err": 4.239255198739969e-06,
+    "heat_kJ_mol": -25.651168246263275,
+    "heat_err": 0.5479669760893171,
+    "n_insertions": 50000,
+    "converged": true
+   },
+   "dac_mmol_g_henry": 0.001879763508965609,
+   "gcmc": {
+    "0.15": {
+     "loading_mol_kg": 0.5550973532096414,
+     "loading_err": 0.04244555173564225,
+     "first_vs_last_block": [
+      0.6982664929305086,
+      0.5608758639426568
+     ],
+     "trend_mol_kg": -0.11351813374419903,
+     "trend_t": -0.929294838347854,
+     "settled": true,
+     "production": "continuation run",
+     "n_frames": 1501,
+     "tool_last5pct_mol_kg": 0.6246596792970378,
+     "stage": "gcmc_ext"
+    },
+    "1.0": {
+     "loading_mol_kg": 1.5555937727342672,
+     "loading_err": 0.059452192728588406,
+     "first_vs_last_block": [
+      1.570226152079614,
+      1.643566594160535
+     ],
+     "trend_mol_kg": 0.1345909081055463,
+     "trend_t": 0.7563702021708122,
+     "settled": true,
+     "production": "continuation run",
+     "n_frames": 1501,
+     "tool_last5pct_mol_kg": 1.338274059759793,
+     "stage": "gcmc_ext"
+    }
+   }
+  }
+ },
+ "Zn-MOF-74": {
+  "uma_odac": {
+   "widom": {
+    "henry_mol_kg_pa": 8.810968626520756e-05,
+    "henry_err": 8.271894590037865e-06,
+    "heat_kJ_mol": -27.829120320092333,
+    "heat_err": 0.5871992831907117,
+    "n_insertions": 50000,
+    "converged": true
+   },
+   "dac_mmol_g_henry": 0.0035243874506083028,
+   "gcmc": {
+    "0.15": {
+     "loading_mol_kg": 0.8196409915953744,
+     "loading_err": 0.05254238135025291,
+     "first_vs_last_block": [
+      1.021544101828865,
+      0.8106105850074053
+     ],
+     "trend_mol_kg": -0.1603100788171475,
+     "trend_t": -1.109391169088624,
+     "settled": true,
+     "production": "continuation run",
+     "n_frames": 1501,
+     "tool_last5pct_mol_kg": 0.6008023156700457,
+     "stage": "gcmc_ext"
+    },
+    "1.0": {
+     "loading_mol_kg": 3.3332522727431577,
+     "loading_err": 0.10445446623982464,
+     "first_vs_last_block": [
+      3.475977093987206,
+      3.358162416510988
+     ],
+     "trend_mol_kg": -0.21989068216074517,
+     "trend_t": -0.6944397696594546,
+     "settled": true,
+     "production": "continuation run",
+     "n_frames": 1501,
+     "tool_last5pct_mol_kg": 3.2650343072555663,
+     "stage": "gcmc_ext"
+    }
+   }
+  }
+ },
+ "binding_test": {
+  "what": "CO2 relaxed at the MOF-74 open metal site, framework fixed; E_bind = E(MOF+CO2) - E(MOF) - E(CO2)",
+  "reference": "Queen et al., Chem. Sci. 5, 4569 (2014), Table 1",
+  "materials": {
+   "Mg-MOF-74": {
+    "uma_E_bind_kJ_mol": -52.73110009692232,
+    "uma_M_O_dist_A": 2.241984362984813,
+    "exp_minus_Qst_kJ_mol": 43.5,
+    "dft_minus_dH_kJ_mol": 40.9,
+    "starts": [
+     {
+      "start": "end-on guess",
+      "E_start_eV": -0.29967229959123287,
+      "E_bind_eV": -0.5465212219197007,
+      "E_bind_kJmol": -52.73110009692232,
+      "min_dist_to_metal_A": 2.241984362984813
+     },
+     {
+      "start": "widom pose E=-0.481",
+      "E_start_eV": -0.48086461987287166,
+      "E_bind_eV": -0.5287077325055485,
+      "E_bind_kJmol": -51.01236557079785,
+      "min_dist_to_metal_A": 2.2583117559365964
+     },
+     {
+      "start": "widom pose E=-0.469",
+      "E_start_eV": -0.46804602065418166,
+      "E_bind_eV": -0.5341408073199396,
+      "E_bind_kJmol": -51.53657579426437,
+      "min_dist_to_metal_A": 2.260879861901663
+     },
+     {
+      "start": "widom pose E=-0.463",
+      "E_start_eV": -0.463057309640984,
+      "E_bind_eV": -0.52877976548967,
+      "E_bind_kJmol": -51.01931567327081,
+      "min_dist_to_metal_A": 2.2595593121291055
+     }
+    ]
+   },
+   "Ni-MOF-74": {
+    "uma_E_bind_kJ_mol": -30.717136419696864,
+    "uma_M_O_dist_A": 2.4860925729189516,
+    "exp_minus_Qst_kJ_mol": 38.6,
+    "dft_minus_dH_kJ_mol": 37.3,
+    "starts": [
+     {
+      "start": "end-on guess",
+      "E_start_eV": -0.028051044578713658,
+      "E_bind_eV": -0.3113119370446462,
+      "E_bind_kJmol": -30.03693224575269,
+      "min_dist_to_metal_A": 2.397971564614607
+     },
+     {
+      "start": "widom pose E=-0.298",
+      "E_start_eV": -0.29706294427574775,
+      "E_bind_eV": -0.3118271539875046,
+      "E_bind_kJmol": -30.086642952484382,
+      "min_dist_to_metal_A": 2.4988430982037757
+     },
+     {
+      "start": "widom pose E=-0.293",
+      "E_start_eV": -0.29230449284619553,
+      "E_bind_eV": -0.31836178079180044,
+      "E_bind_kJmol": -30.717136419696864,
+      "min_dist_to_metal_A": 2.4860925729189516
+     },
+     {
+      "start": "widom pose E=-0.290",
+      "E_start_eV": -0.288984256435068,
+      "E_bind_eV": -0.31390651931229385,
+      "E_bind_kJmol": -30.28727051584667,
+      "min_dist_to_metal_A": 2.3319624477049423
+     }
+    ]
+   },
+   "Co-MOF-74": {
+    "uma_E_bind_kJ_mol": -37.7041222269093,
+    "uma_M_O_dist_A": 2.302714715741894,
+    "exp_minus_Qst_kJ_mol": 33.6,
+    "dft_minus_dH_kJ_mol": 33.8,
+    "starts": [
+     {
+      "start": "end-on guess",
+      "E_start_eV": -0.24520674925321018,
+      "E_bind_eV": -0.3907770350511406,
+      "E_bind_kJmol": -37.7041222269093,
+      "min_dist_to_metal_A": 2.302714715741894
+     }
+    ]
+   },
+   "Zn-MOF-74": {
+    "uma_E_bind_kJ_mol": -33.84735628861048,
+    "uma_M_O_dist_A": 2.4468575388079903,
+    "exp_minus_Qst_kJ_mol": 26.8,
+    "dft_minus_dH_kJ_mol": 30.2,
+    "starts": [
+     {
+      "start": "end-on guess",
+      "E_start_eV": -0.07936770586917063,
+      "E_bind_eV": -0.35080433527087607,
+      "E_bind_kJmol": -33.84735628861048,
+      "min_dist_to_metal_A": 2.4468575388079903
+     }
+    ]
+   }
+  }
+ }
+}

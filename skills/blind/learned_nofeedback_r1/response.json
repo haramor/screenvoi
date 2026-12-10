@@ -1,0 +1,90 @@
+{
+ "writer": "anthropic/claude-sonnet-5.5",
+ "reasoning_effort": "medium",
+ "max_tokens": 16384,
+ "previous_skill": "model_claude-sonnet-5.5.md",
+ "feedback_summary": null,
+ "calls": [
+  {
+   "attempt": 1,
+   "usage": {
+    "completion_tokens": 1535,
+    "prompt_tokens": 2110,
+    "total_tokens": 3645,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": 0,
+     "reasoning_tokens": 0,
+     "rejected_prediction_tokens": null,
+     "text_tokens": null,
+     "image_tokens": 0
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": 0,
+     "cached_tokens": 0,
+     "image_tokens": null,
+     "text_tokens": null,
+     "video_tokens": 0
+    },
+    "cost": 0.01957,
+    "is_byok": false,
+    "cost_details": {
+     "upstream_inference_cost": 0.01957,
+     "upstream_inference_prompt_cost": 0.00422,
+     "upstream_inference_completions_cost": 0.01535
+    }
+   },
+   "cost": 0.01957,
+   "model": "anthropic/claude-sonnet-5.5",
+   "finish_reason": "stop",
+   "response": "# Advice for deciding what to measure\n\n## Is a measurement worth it?\n\nFirst compute the expected value (EV) of each candidate: the credence-weighted average of its predictions, or the measured value if it is already measured. Note the best EV to choose now. A measurement is worth it only if some possible result would change which material you pick. Its value is E[score of the best choice after the result] minus the best EV now. Run it if this gain exceeds its cost. Free measurements are worth taking whenever some outcome could change the decision. If the gain is zero, a free measurement does no harm, but a costly one is pure loss.\n\nDo not stop just because the leader looks good. Check whether a rival's high outcome could beat the leader's EV. Conversely, do not measure when the leader is already a measured value or a certain value that exceeds every other material's best case, or when every outcome leads to the same choice.\n\nAlways do the arithmetic in the calculator, enumerating each material's outcomes, and compare the gain with the cost. Do not rely on intuition about \"wide spread\". Remember that the measurement budget is a maximum, not a target. Using fewer measurements, or none, is often optimal.\n\n## Which material to measure\n\nFor each measurable material, simulate each possible result using its credences. For each result, work out which material you would then choose (the best of the revealed value and the other EVs), and average the resulting scores. Measure the material with the highest expected score, which means the largest gain over choosing now. Compute this for every candidate rather than assuming. Often the best candidate is an uncertain material whose upside could beat the current leader, or the current leader itself if it is risky, since measuring it lets you fall back to the runner-up. It is rarely a certain or already-measured material, or one whose best case still falls below the best alternative EV.\n\nA quick check: a material's measurement gain is the sum over outcomes of probability \u00d7 max(0, value \u2212 best other EV), plus the case where the material is the leader, probability \u00d7 max(0, best other EV \u2212 value). Only outcomes that cross the threshold of the best alternative matter.\n\nMeasuring a material you would not choose is fine if it resolves something else (see linked errors). Measuring an unmeasured material that is not the leader only helps if its high outcome exceeds the leader's EV.\n\n## Weighing disagreeing predictions\n\nTreat credences as probabilities over the true value, which is one of the stated predictions. The EV is \u03a3 p\u00d7prediction, so 90% on 0 and 10% on 10 gives 1. Don't average away the disagreement when measuring would resolve it: a 50/50 split between 2 and 6 has mean 4, but a measurement reveals which is right. With three methods, the measurement reveals which one is correct, so enumerate all three outcomes. A high-variance material is worth measuring when its high outcome beats the safe alternative. A risky material with a lower EV can still be the best one to measure, but if you must choose without measuring, go by EV alone, since the score is linear in uptake and risk-aversion has no place.\n\n## Linked errors\n\nIf the errors are linked, one measurement reveals the shared error, so update the credences of all linked materials together. For example, if a material confirms the ML potential was right, every material that shares that model error shifts toward its ML prediction (with certainty if the link is perfect, otherwise partially as stated). Measure the material that is most informative about the whole group, which may be one you wouldn't choose. Simulate the joint outcomes: for each possible result, update every linked material's EV, find the best choice, and average over the result probabilities. Afterward, choose using the updated EVs, which may favor an unmeasured linked material. Be careful to check which materials share the error, and that the direction of the shift (which method is favored) is applied correctly to each material's own predictions. Materials not in the linked group are unaffected.\n\n## Several or noisy measurements\n\nPlan sequentially. Measure the most decision-relevant item first, then re-evaluate with the updated beliefs, since adaptive plans beat fixed ones. Consider that a measurement may have value only in combination with a later one; when the one-step gain is zero but two measurements together could change the decision, evaluate the two-step plan. With exact measurements, never repeat a material. With noisy measurements, treat the reading as evidence and update the credences with Bayes' rule using the stated noise. Repeat only if the noise leaves the decision uncertain and the extra reading's expected gain exceeds its cost, typically for a close contest between top candidates. Subtract the cost of every measurement from the net value. Stop when the expected gain from the next measurement is at or below its cost, when the budget is used up, or when one option clearly dominates. Then choose the highest posterior EV, and call choose promptly instead of measuring further."
+  },
+  {
+   "attempt": 2,
+   "usage": {
+    "completion_tokens": 1333,
+    "prompt_tokens": 3696,
+    "total_tokens": 5029,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": 0,
+     "reasoning_tokens": 0,
+     "rejected_prediction_tokens": null,
+     "text_tokens": null,
+     "image_tokens": 0
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": 0,
+     "cached_tokens": 0,
+     "image_tokens": null,
+     "text_tokens": null,
+     "video_tokens": 0
+    },
+    "cost": 0.020722,
+    "is_byok": false,
+    "cost_details": {
+     "upstream_inference_cost": 0.020722,
+     "upstream_inference_prompt_cost": 0.007392,
+     "upstream_inference_completions_cost": 0.01333
+    }
+   },
+   "cost": 0.020722,
+   "model": "anthropic/claude-sonnet-5.5",
+   "finish_reason": "stop",
+   "response": "# Advice for deciding what to measure\n\n## Is a measurement worth it?\n\nFirst compute the expected value (EV) of each candidate: the credence-weighted average of its predictions, or the measured value if already measured. Note the best EV to choose now. A measurement is worth it only if some possible result would change which material you pick. Its value is E[score of the best choice after the result] minus the best EV now. Run it if this gain exceeds its cost. Free measurements are worth taking whenever some outcome could change the decision. If the gain is zero, a costly measurement is pure loss.\n\nDo not stop just because the leader looks good. Check whether a rival's high outcome could beat the leader's EV. Do not measure when the leader is a certain value exceeding every other material's best case, or when every outcome leads to the same choice.\n\nDo the arithmetic in the calculator, enumerating outcomes, and compare the gain with the cost. Do not rely on intuition about \"wide spread\". The measurement budget is a maximum, not a target. Using fewer measurements, or none, is often optimal.\n\n## Which material to measure\n\nFor each measurable material, simulate each possible result using its credences. For each result, work out which material you would then choose (the best of the revealed value and the other EVs), and average the resulting scores. Measure the material with the highest expected score, meaning the largest gain over choosing now. Compute this for every candidate rather than assuming. Often the best is an uncertain material whose upside could beat the current leader, or the leader itself if it is risky, since measuring it lets you fall back to the runner-up. It is rarely a certain or already-measured material, or one whose best case falls below the best alternative EV.\n\nQuick check: an unmeasured non-leader's gain is the sum over outcomes of probability \u00d7 max(0, value \u2212 leader EV). For the leader, it is the sum of probability \u00d7 max(0, best other EV \u2212 value). Only outcomes that cross the threshold matter.\n\nMeasuring a material you would not choose is fine if it resolves something else (see linked errors).\n\n## Weighing disagreeing predictions\n\nTreat credences as probabilities over the true value, which is one of the stated predictions. EV is \u03a3 p\u00d7prediction, so 90% on 0 and 10% on 10 gives 1. Don't average away the disagreement when measuring would resolve it: a 50/50 split between 2 and 6 has mean 4, but a measurement reveals which is right. With three methods, enumerate all three outcomes. A high-variance material is worth measuring when its high outcome beats the safe alternative. If you must choose without measuring, go by EV alone, since the score is linear in uptake and risk-aversion has no place.\n\n## Linked errors\n\nIf errors are linked, one measurement reveals the shared error, so update the credences of all linked materials together. For example, if a material confirms the ML potential was right, every material sharing that error shifts toward its own ML prediction (fully if the link is perfect, otherwise as stated). Measure the material most informative about the whole group, which may be one you wouldn't choose. Simulate joint outcomes: for each result, update every linked material's EV, find the best choice, and average over result probabilities. Afterward, choose using the updated EVs, which may favor an unmeasured linked material. Check which materials share the error and apply the direction of the shift to each material's own predictions. Unlinked materials are unaffected.\n\n## Several or noisy measurements\n\nPlan sequentially. Measure the most decision-relevant item first, then re-evaluate with updated beliefs. If the one-step gain is zero but two measurements together could change the decision, evaluate the two-step plan. With exact measurements, never repeat a material. With noisy measurements, update credences with Bayes' rule using the stated noise. Repeat only if the noise leaves the decision uncertain and the extra reading's expected gain exceeds its cost, typically for a close contest between top candidates. Subtract the cost of every measurement. Stop when the expected gain from the next measurement is at or below its cost, when the budget is used up, or when one option clearly dominates. Then choose the highest posterior EV promptly."
+  }
+ ],
+ "messages_after_first": [
+  {
+   "role": "assistant",
+   "content": "# Advice for deciding what to measure\n\n## Is a measurement worth it?\n\nFirst compute the expected value (EV) of each candidate: the credence-weighted average of its predictions, or the measured value if it is already measured. Note the best EV to choose now. A measurement is worth it only if some possible result would change which material you pick. Its value is E[score of the best choice after the result] minus the best EV now. Run it if this gain exceeds its cost. Free measurements are worth taking whenever some outcome could change the decision. If the gain is zero, a free measurement does no harm, but a costly one is pure loss.\n\nDo not stop just because the leader looks good. Check whether a rival's high outcome could beat the leader's EV. Conversely, do not measure when the leader is already a measured value or a certain value that exceeds every other material's best case, or when every outcome leads to the same choice.\n\nAlways do the arithmetic in the calculator, enumerating each material's outcomes, and compare the gain with the cost. Do not rely on intuition about \"wide spread\". Remember that the measurement budget is a maximum, not a target. Using fewer measurements, or none, is often optimal.\n\n## Which material to measure\n\nFor each measurable material, simulate each possible result using its credences. For each result, work out which material you would then choose (the best of the revealed value and the other EVs), and average the resulting scores. Measure the material with the highest expected score, which means the largest gain over choosing now. Compute this for every candidate rather than assuming. Often the best candidate is an uncertain material whose upside could beat the current leader, or the current leader itself if it is risky, since measuring it lets you fall back to the runner-up. It is rarely a certain or already-measured material, or one whose best case still falls below the best alternative EV.\n\nA quick check: a material's measurement gain is the sum over outcomes of probability \u00d7 max(0, value \u2212 best other EV), plus the case where the material is the leader, probability \u00d7 max(0, best other EV \u2212 value). Only outcomes that cross the threshold of the best alternative matter.\n\nMeasuring a material you would not choose is fine if it resolves something else (see linked errors). Measuring an unmeasured material that is not the leader only helps if its high outcome exceeds the leader's EV.\n\n## Weighing disagreeing predictions\n\nTreat credences as probabilities over the true value, which is one of the stated predictions. The EV is \u03a3 p\u00d7prediction, so 90% on 0 and 10% on 10 gives 1. Don't average away the disagreement when measuring would resolve it: a 50/50 split between 2 and 6 has mean 4, but a measurement reveals which is right. With three methods, the measurement reveals which one is correct, so enumerate all three outcomes. A high-variance material is worth measuring when its high outcome beats the safe alternative. A risky material with a lower EV can still be the best one to measure, but if you must choose without measuring, go by EV alone, since the score is linear in uptake and risk-aversion has no place.\n\n## Linked errors\n\nIf the errors are linked, one measurement reveals the shared error, so update the credences of all linked materials together. For example, if a material confirms the ML potential was right, every material that shares that model error shifts toward its ML prediction (with certainty if the link is perfect, otherwise partially as stated). Measure the material that is most informative about the whole group, which may be one you wouldn't choose. Simulate the joint outcomes: for each possible result, update every linked material's EV, find the best choice, and average over the result probabilities. Afterward, choose using the updated EVs, which may favor an unmeasured linked material. Be careful to check which materials share the error, and that the direction of the shift (which method is favored) is applied correctly to each material's own predictions. Materials not in the linked group are unaffected.\n\n## Several or noisy measurements\n\nPlan sequentially. Measure the most decision-relevant item first, then re-evaluate with the updated beliefs, since adaptive plans beat fixed ones. Consider that a measurement may have value only in combination with a later one; when the one-step gain is zero but two measurements together could change the decision, evaluate the two-step plan. With exact measurements, never repeat a material. With noisy measurements, treat the reading as evidence and update the credences with Bayes' rule using the stated noise. Repeat only if the noise leaves the decision uncertain and the extra reading's expected gain exceeds its cost, typically for a close contest between top candidates. Subtract the cost of every measurement from the net value. Stop when the expected gain from the next measurement is at or below its cost, when the budget is used up, or when one option clearly dominates. Then choose the highest posterior EV, and call choose promptly instead of measuring further."
+  },
+  {
+   "role": "user",
+   "content": "The revised skill breaks these rules: it has 851 words; the limit is 789. Reply with the complete corrected skill in Markdown and nothing else."
+  }
+ ],
+ "time": "2026-12-07 09:29:20"
+}

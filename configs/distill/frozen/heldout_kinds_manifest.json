@@ -1,0 +1,77 @@
+{
+ "sources": {
+  "iso_real": "data/eval_isoreal109.jsonl.gz (all)",
+  "invariance": "data/test.jsonl.gz, whole clusters, seed 20261212, cap 120"
+ },
+ "n": {
+  "iso_real": 109,
+  "invariance": 119,
+  "invariance_clusters_available": 28
+ },
+ "groups": 126,
+ "disjointness_vs_pilot_splits": {
+  "heldout_kinds|test": {
+   "exact": 0,
+   "core": 0,
+   "group": 0,
+   "id": 0
+  },
+  "heldout_kinds|train": {
+   "exact": 0,
+   "core": 0,
+   "group": 0,
+   "id": 0
+  },
+  "heldout_kinds|val": {
+   "exact": 0,
+   "core": 0,
+   "group": 0,
+   "id": 0
+  },
+  "test|train": {
+   "exact": 0,
+   "core": 0,
+   "group": 0,
+   "id": 0
+  },
+  "test|val": {
+   "exact": 0,
+   "core": 0,
+   "group": 0,
+   "id": 0
+  },
+  "train|val": {
+   "exact": 0,
+   "core": 0,
+   "group": 0,
+   "id": 0
+  }
+ },
+ "splits": {
+  "train": {
+   "tasks": 498,
+   "groups": 411,
+   "within_exact_duplicates": 0
+  },
+  "val": {
+   "tasks": 107,
+   "groups": 78,
+   "within_exact_duplicates": 0
+  },
+  "test": {
+   "tasks": 247,
+   "groups": 209,
+   "within_exact_duplicates": 0
+  },
+  "heldout_kinds": {
+   "tasks": 228,
+   "groups": 126,
+   "within_exact_duplicates": 68
+  }
+ },
+ "ok": true,
+ "sha256": {
+  "heldout_kinds.jsonl.gz": "3960658bc35b466856005ce56b3f89bb33282571b08ccf07df39e74b69c02ac5",
+  "heldout_kinds_roster.txt": "aa73b5e075525f39ad640fbcf6ee5783ebe6c39222234370bdb484026163b382"
+ }
+}

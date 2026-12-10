@@ -1,0 +1,26 @@
+{
+  "_comment": "On-policy self-distillation pilot. Student = LoRA on the base checkpoint (no skill in prompt). Teacher = frozen base checkpoint with teacher_skills in its system prompt ([] = matched no-skill control). Everything except name/teacher_skills is identical between the skill run and the control.",
+  "run_dir": "logs/runs/tinker_distill/train",
+  "inference_config": "configs/distill/inference.json",
+  "train_tasks": "logs/runs/tinker_distill/data/train.jsonl.gz",
+  "val_tasks": "logs/runs/tinker_distill/data/val.jsonl.gz",
+  "lora_rank": 32,
+  "learning_rate": 0.0001,
+  "kl_coef": 1.0,
+  "steps": 12,
+  "batch": 32,
+  "val_every": 4,
+  "workers": 16,
+  "seed": 0,
+  "max_usd": 12.0,
+  "rates_usd_per_mtok": {
+    "prefill": 0.58,
+    "sample": 1.44,
+    "train": 1.73,
+    "_note": "Tinker list prices Dec 9 2026; prefill counted without cache discount (upper bound)"
+  },
+  "name": "opd_lfr3",
+  "teacher_skills": [
+    "skills/blind/learned_feedback_r3/skill.md"
+  ]
+}

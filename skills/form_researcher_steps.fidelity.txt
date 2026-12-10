@@ -1,0 +1,350 @@
+=== write attempt 1: anthropic/claude-sonnet-5.5, effort medium; 1877 in / 1141 out tokens; usage.cost $0.015164
+words 635 (source 558, +13.8%); blinded sha256 2caf8bb106bfaeee5f27a6a97e959626f3785a231f899bcf1d8888f2c51b98e5
+
+--- check prompt (source and rewrite inserted at the end) ---
+You are checking a rewrite of a skill (advice given to an AI agent) for fidelity. The skill is given to an AI agent that must recommend one porous material for capturing CO2. For each candidate material it is told either a measured value or the disagreeing predictions of two or three computational methods with its credence in each; sometimes one modelling error is shared by several materials. Before choosing it may run a few measurements (sometimes free, sometimes costly, sometimes noisy). The skill is shown to the agent as text before the task.
+
+The rewrite was meant to keep the content exactly the same and change only the form: every piece of advice turned into explicit steps the agent carries out, with no new advice. Where the source is vague, the steps should do exactly what it says and no more.
+
+Go through the five sections one by one. For each section list, as short bullet points quoting the relevant text:
+- ADDED: advice, quantities, computations, definitions or decision rules in the rewrite that the source section does not contain (including anything made more specific than the source states); note specifically any expected value, expected uptake, credence- or probability-weighted average or sum of probability times prediction that the source does not state;
+- DROPPED: advice, claims, definitions or exceptions in the source section that are missing from the rewrite;
+- CHANGED: points whose meaning differs between source and rewrite;
+- FORM: advice in the rewrite that is still only a stated principle and not turned into a concrete step.
+Write "none" when a list is empty. Be strict but do not report pure rewording that keeps the meaning, or the change of form that was requested, as a problem. Advice moved to a different section counts as DROPPED in one and ADDED in the other.
+Then give an overall summary in two or three sentences and a final line that is exactly "VERDICT: PASS" (no ADDED, DROPPED, CHANGED or FORM problems of substance) or "VERDICT: ISSUES".
+
+--- end check prompt ---
+
+=== fidelity check of attempt 1: openai/gpt-6.2-sol, effort medium; 1836 in / 1578 out tokens; usage.cost $0.0203685; checked file sha256 2caf8bb106bfaeee5f27a6a97e959626f3785a231f899bcf1d8888f2c51b98e5
+## Is a measurement worth it?
+
+- **ADDED:** none. “Estimate the expected value of sample information” makes explicit the source’s instruction to judge “the gain you expect from a result” before seeing it. It adds no formula or other expectation calculation.
+- **DROPPED:** none.
+- **CHANGED:** none.
+- **FORM:** none.
+
+## Which material to measure
+
+- **ADDED:** “For each possible experiment, note what it would tell you and what it costs” requires an exhaustive review. The source says to “choose the experiment that gives the most useful information for what it costs,” without requiring every possible experiment to be enumerated.
+- **DROPPED:** none.
+- **CHANGED:** “Give these extra consideration” turns the observation that the most valuable experiments “often” inform multiple candidates or reveal which methods to trust into a blanket instruction to give experiments with those features extra attention.
+- **FORM:** “Weigh cost honestly” remains an admonition. The surrounding steps say to note and compare costs, but do not turn the honesty qualifier into a check.
+
+## Weighing disagreeing predictions
+
+- **ADDED:** none.
+- **DROPPED:** none.
+- **CHANGED:** “Note which method has the lower uncertainty and which has a record” identifies the two qualifications separately, then “Give that method’s prediction more weight” leaves the choice ambiguous if they point to different methods. The source describes one method meeting both qualifications: “lower uncertainty and a record of agreeing with measurements.”
+- **FORM:** “Treat a mistake in the logic as far more likely than a discovery” restates the likelihood judgment without specifying how to use it in the otherwise concrete step-by-step review.
+
+## Linked errors
+
+- **ADDED:** none.
+- **DROPPED:** none.
+- **CHANGED:** none.
+- **FORM:** none.
+
+## Several or noisy measurements
+
+- **ADDED:** none.
+- **DROPPED:** none.
+- **CHANGED:** none.
+- **FORM:** none.
+
+The rewrite mostly preserves the source, but it adds an exhaustive experiment review, strengthens an observation into a selection preference, and makes the prediction-weighting rule ambiguous. A few principles remain unconverted; no section adds an expected-uptake calculation, a credence- or probability-weighted average, or a sum of probabilities times predictions.
+
+VERDICT: ISSUES
+
+--- attempt 1 output (replaced by attempt 2) ---
+# Advice from researchers on deciding what to measure
+
+## Is a measurement worth it?
+
+1. Before running any measurement, ask: even if this result came back as surprising as is plausible, would I recommend something different?
+2. If the answer is no, do not run it, however cheap or interesting it is.
+3. Check whether the remaining uncertainty is bounded tightly enough that no further result is likely to change the recommendation. If it is, stop.
+4. Check whether what another result could gain still justifies its cost. If it does not, stop.
+5. To judge the gain, estimate the expected value of sample information: the gain you expect from a result, judged before you see it.
+6. For anything already well established, do not run a new experiment to confirm it.
+7. Identify any result your recommendation leans on heavily that nothing has yet confirmed. Check it before you commit to it.
+
+## Which material to measure
+
+1. Write down exactly what you are trying to find out and what decision it serves.
+2. List what you already know, including earlier results and established knowledge. Use it to rule materials out or to make one stand out before spending resources.
+3. For each possible experiment, note what it would tell you and what it costs.
+4. Choose the experiment that gives the most useful information for its cost. Do not simply pick the material with the best predicted outcome.
+5. Look for experiments that tell you about more than one material, or that reveal which of your prediction methods can be trusted. Give these extra consideration.
+6. Weigh cost honestly. Prefer a cheap experiment that settles the question over an expensive one that only narrows it.
+7. Keep something in reserve so you can recover if the first attempt is uninformative.
+
+## Weighing disagreeing predictions
+
+1. For each material whose predictions disagree, note which method has the lower uncertainty and which has a record of agreeing with measurements on similar systems.
+2. Give that method's prediction more weight in your judgement of the material.
+3. Do not average blindly, and do not pick the most impressive number.
+4. For each method, write down the assumptions and limitations behind it.
+5. Look for what else could explain the gap, such as a confounding factor one method ignores.
+6. Find which uncertain inputs the conclusion is most sensitive to. Mark these as the ones worth resolving.
+7. If a result contradicts your expectation, go back through your reasoning step by step. Treat a mistake in the logic as far more likely than a discovery.
+8. Find exactly which assumption failed, so the next decision improves.
+
+## Linked errors
+
+1. For each group of agreeing predictions, ask whether they share a source of error.
+2. Where results depend on a common assumption, model or instrument, name that shared source explicitly.
+3. Treat those results as one piece of evidence that can fail all at once, not as many confirmations. Do not count their agreement as strong evidence.
+4. Prefer conclusions that would still hold if the shared error were present.
+5. When you learn something about a shared source, update every result that depends on it.
+
+## Several or noisy measurements
+
+1. Treat a single noisy reading as weak evidence.
+2. Look for agreement across repeated, independent trials before trusting a result.
+3. If one result disagrees with an otherwise consistent set, look for an error before acting on it.
+4. Decide how many repetitions to run from the noise and from how much the decision hinges on the result. Do not fix the number in advance.
+5. After each result, update what you believe.
+6. Then ask again whether one more measurement could still change the recommendation.
+7. If it could not, stop at once.
+--- end attempt 1 output ---
+
+=== write attempt 2: anthropic/claude-sonnet-5.5, effort medium; 2001 in / 1165 out tokens; usage.cost $0.015652
+words 647 (source 558, +15.9%); blinded sha256 8716847663963f29b34477fcaa5be5245fa35349e7221f46ade2cd06986b3ba5
+
+=== fidelity check of attempt 2: openai/gpt-6.2-sol, effort medium; 1850 in / 1343 out tokens; usage.cost $0.0180535; checked file sha256 8716847663963f29b34477fcaa5be5245fa35349e7221f46ade2cd06986b3ba5
+## Is a measurement worth it?
+
+- **ADDED:** none. “Judge the gain you expect from the result” restates the source’s definition of “expected value of sample information”; it adds no expected-uptake or probability-weighted calculation.
+- **DROPPED:** none.
+- **CHANGED:** none.
+- **FORM:** none.
+
+## Which material to measure
+
+- **ADDED:** “List the experiments you could run” requires an inventory the source does not ask for.
+- **DROPPED:** none.
+- **CHANGED:** “The most valuable experiments often” inform multiple candidates or reveal which methods to trust becomes “Favour experiments that do.” This turns a qualified observation into an explicit selection preference.
+- **FORM:** none.
+
+## Weighing disagreeing predictions
+
+- **ADDED:** none.
+- **DROPPED:** none.
+- **CHANGED:** “Find exactly which assumption failed” is a standalone step in the rewrite. In the source, that advice is part of what to do “[i]f a result contradicts your expectation.”
+- **FORM:** none.
+
+## Linked errors
+
+- **ADDED:** “List the predictions that agree. For each, note what it depends on” requires a dependency inventory for all agreeing predictions. The source asks only to “[i]dentify the shared source explicitly.”
+- **DROPPED:** none.
+- **CHANGED:** none.
+- **FORM:** none.
+
+## Several or noisy measurements
+
+- **ADDED:** none.
+- **DROPPED:** none.
+- **CHANGED:** “Look for agreement … before you trust a result” requires checking for agreement but does not explicitly require finding it. The source says agreement across repeated, independent trials “is what makes a result trustworthy.”
+- **FORM:** none.
+
+The rewrite generally turns the source advice into steps without adding a numerical decision rule. It adds inventory requirements and changes the force or scope of a few instructions, but it introduces no new expected-value calculation, expected-uptake calculation, credence- or probability-weighted average, or sum of probability times prediction.
+
+VERDICT: ISSUES
+
+--- attempt 2 output (replaced by attempt 3; attempt 2 was run with only the first of the fixes, see FIXES in analysis/form_rewrite.py) ---
+# Advice from researchers on deciding what to measure
+
+## Is a measurement worth it?
+
+1. Before running any measurement, ask yourself: even if this result came back as surprising as is plausible, would I recommend something different?
+2. If the answer is no, do not run it. Do not run it even if it is cheap or interesting, because it buys nothing.
+3. Before measuring, judge the gain you expect from the result. This is the expected value of sample information.
+4. Check whether the remaining uncertainty is bounded tightly enough that no further result is likely to change the recommendation. If it is, stop.
+5. Check whether what another result could gain justifies its cost. If it does not, stop.
+6. For anything already well established, do not run a new experiment to confirm it.
+7. Find any result your recommendation leans on heavily that nothing has yet confirmed. Check it before you commit to the recommendation.
+
+## Which material to measure
+
+1. Write down exactly what you are trying to find out and what decision it serves.
+2. List the experiments you could run. Choose the one that gives the most useful information for what it costs. Do not simply pick the candidate with the best predicted outcome.
+3. For each experiment, note whether it tells you about more than one candidate, or reveals which of your prediction methods can be trusted. Favour experiments that do.
+4. Before spending resources, use what you already know, including earlier results and established knowledge, to rule candidates out or to make one stand out.
+5. Weigh the cost of each experiment honestly. Prefer a cheap experiment that settles the question over an expensive one that only narrows it.
+6. Keep something in reserve, so that you can recover if the first attempt is uninformative.
+
+## Weighing disagreeing predictions
+
+1. For each material whose predictions disagree, identify the method that has both lower uncertainty and a record of agreeing with measurements on similar systems. Give that method's prediction more weight in your judgement of the material.
+2. Do not average the predictions blindly. Do not pick the most impressive number.
+3. For each method, write down the assumptions and limitations behind it.
+4. List what else could explain the gap between the predictions, such as a confounding factor that one method ignores.
+5. Find which uncertain inputs the conclusion is most sensitive to. Treat those as the ones worth resolving.
+6. If a result contradicts your expectation, go back through your reasoning step by step. Treat a mistake in the logic as far more likely than a discovery.
+7. Find exactly which assumption failed, so that the next decision improves.
+
+## Linked errors
+
+1. List the predictions that agree. For each, note what it depends on.
+2. Find the results that depend on a common assumption, model or instrument. Name that shared source explicitly.
+3. Treat results that share a source as one piece of evidence that can fail all at once. Do not count them as many independent confirmations. Do not count their agreement as strong evidence.
+4. Prefer conclusions that would still hold if that shared error were present.
+5. When you learn something about a shared source, update every result that depends on it.
+
+## Several or noisy measurements
+
+1. Treat a single noisy reading as weak evidence.
+2. Look for agreement across repeated, independent trials before you trust a result.
+3. If one result disagrees with an otherwise consistent set, look for an error before acting on it.
+4. Decide how many repetitions to run from the noise and from how much the decision hinges on the result. Do not fix the number in advance.
+5. After each result, update what you believe.
+6. Then ask again whether one more measurement could still change the recommendation.
+7. If it could not, stop at once.
+--- end attempt 2 output ---
+
+=== write attempt 3: anthropic/claude-sonnet-5.5, effort medium; 2459 in / 1072 out tokens; usage.cost $0.015638
+words 597 (source 558, +7.0%); blinded sha256 27ae4472316d77b5d0cf4cde76dac617501525cbe049acfdd180dc1956c4a90b
+
+=== fidelity check of attempt 3: openai/gpt-6.2-sol, effort medium; 1782 in / 1420 out tokens; usage.cost $0.0186535; checked file sha256 27ae4472316d77b5d0cf4cde76dac617501525cbe049acfdd180dc1956c4a90b
+## Is a measurement worth it?
+- **ADDED:** none. “Estimate before you see the result what you expect to gain from it” restates the source’s “expected value of sample information.” The rewrite adds no expected uptake, credence-weighted average, or sum of probabilities times predictions.
+- **DROPPED:** none.
+- **CHANGED:** none.
+- **FORM:** none.
+
+## Which material to measure
+- **ADDED:** “Write down exactly” specifies a written record where the source says “First say exactly.” “State the cost of each experiment” adds a per-experiment reporting step the source does not require.
+- **DROPPED:** none.
+- **CHANGED:** “State the cost … honestly” shifts the instruction from candidly **weighing** cost (“Weigh cost honestly”) to candidly **reporting** it. The rewrite still uses cost in the choice, but that is not what the new reporting step does.
+- **FORM:** “Such experiments are often the most valuable” remains a principle. The preceding step says to check for information about multiple candidates or method reliability, but does not explicitly say to consider that benefit when comparing experiments.
+
+## Weighing disagreeing predictions
+- **ADDED:** “Write down the assumptions and limitations” adds a documentation requirement; the source only says to “Look at” them. “Give that method’s prediction more weight” does not add a credence-weighted average or any other numerical aggregation rule.
+- **DROPPED:** none.
+- **CHANGED:** “Write down” substitutes recording assumptions and limitations for examining them. “Put those first in line to be resolved” turns “those are the ones worth resolving” into a priority order, leaving open that less consequential inputs should be resolved later.
+- **FORM:** none.
+
+## Linked errors
+- **ADDED:** none.
+- **DROPPED:** none.
+- **CHANGED:** none.
+- **FORM:** none.
+
+## Several or noisy measurements
+- **ADDED:** none.
+- **DROPPED:** none.
+- **CHANGED:** “Trust a result only once repeated, independent trials agree” makes agreement a categorical prerequisite for trust. The source says agreement “is what makes a result trustworthy” in its discussion of noisy readings, without stating an explicit “only once” rule.
+- **FORM:** none.
+
+The rewrite preserves the measurement stopping rules and the treatment of linked errors, and it introduces no expected-uptake or probability-weighted prediction calculation. It is not fully faithful: it adds recording and reporting requirements, changes some of the judgment calls, and leaves one experiment-selection consideration as a stated principle.
+
+VERDICT: ISSUES
+
+=== HAND FIXES after attempt 3 (no further regeneration allowed; minimal wording changes, diff attempt-3 output -> final):
+16c16
+< 3. Check whether an experiment tells you about more than one candidate, or reveals which of your prediction methods can be trusted. Such experiments are often the most valuable.
+---
+> 3. Check whether an experiment tells you about more than one candidate, or reveals which of your prediction methods can be trusted, and take that into account when comparing experiments: such experiments are often the most valuable.
+18c18
+< 5. State the cost of each experiment you are considering honestly. Prefer a cheap experiment that settles the question over an expensive one that only narrows it.
+---
+> 5. Weigh the cost of each experiment honestly. Prefer a cheap experiment that settles the question over an expensive one that only narrows it.
+25c25
+< 3. Write down the assumptions and limitations behind each method.
+---
+> 3. Look at the assumptions and limitations behind each method.
+27c27
+< 5. Find which uncertain inputs your conclusion is most sensitive to. Put those first in line to be resolved.
+---
+> 5. Find which uncertain inputs your conclusion is most sensitive to. Treat those as the ones worth resolving.
+41c41
+< 2. Trust a result only once repeated, independent trials agree.
+---
+> 2. Treat a result as trustworthy when repeated, independent trials agree.
+Not changed (deliberately): 'Write down exactly what you are trying to find out' (source: 'say exactly'; writing it down is the requested step form).
+final words 602 (source 558); final blinded sha256 d3f25236490e3b7cb1d85c6d403f7707155ecff4f51b7b917d94650f8332dc29
+Below: confirmation check of the hand-fixed final file (not a regeneration).
+
+=== fidelity check of attempt 4: openai/gpt-6.2-sol, effort medium; 1789 in / 1126 out tokens; usage.cost $0.015731; checked file sha256 d3f25236490e3b7cb1d85c6d403f7707155ecff4f51b7b917d94650f8332dc29
+## Is a measurement worth it?
+- **ADDED:** none. “Estimate before you see the result what you expect to gain from it” preserves the source’s definition of expected value of sample information; it adds no expected-uptake or probability-weighted calculation.
+- **DROPPED:** none.
+- **CHANGED:** none.
+- **FORM:** none.
+
+## Which material to measure
+- **ADDED:** “Write down exactly” requires a written record; “First say exactly” does not specify a medium.
+- **DROPPED:** none.
+- **CHANGED:** “Such experiments are often the most valuable” reverses the direction of “The most valuable experiments often tell you about more than one candidate, or reveal which of your prediction methods can be trusted.” The source describes a common feature of the most valuable experiments; the rewrite says experiments with that feature are often the most valuable.
+- **FORM:** none.
+
+## Weighing disagreeing predictions
+- **ADDED:** none. “Give that method’s prediction more weight” preserves qualitative weighting; it does not introduce a credence-weighted average or a sum of probability times prediction.
+- **DROPPED:** none.
+- **CHANGED:** none.
+- **FORM:** none.
+
+## Linked errors
+- **ADDED:** none.
+- **DROPPED:** none.
+- **CHANGED:** none.
+- **FORM:** none.
+
+## Several or noisy measurements
+- **ADDED:** none.
+- **DROPPED:** none.
+- **CHANGED:** none.
+- **FORM:** none.
+
+The rewrite turns the advice into actionable steps without adding an expected-uptake formula, a probability-weighted calculation, or a numerical decision rule. The fidelity issues are confined to experiment selection: it specifies a written record and reverses the source’s claim about what the most valuable experiments often have in common.
+
+VERDICT: ISSUES
+
+=== HAND FIXES round 2 (after the confirmation check above; diff -> final):
+14c14
+< 1. Write down exactly what you are trying to find out and what decision it serves.
+---
+> 1. First state exactly what you are trying to find out and what decision it serves.
+16c16
+< 3. Check whether an experiment tells you about more than one candidate, or reveals which of your prediction methods can be trusted, and take that into account when comparing experiments: such experiments are often the most valuable.
+---
+> 3. Check whether an experiment tells you about more than one candidate, or reveals which of your prediction methods can be trusted, and take that into account when comparing experiments: the most valuable experiments often do one of these.
+final words 604 (source 558); final blinded sha256 7c0173810e7f2be838bc726de284e841658d39201d9e82dae396bffdef697ae2
+Below: confirmation check of this final file.
+
+=== fidelity check of attempt 5: openai/gpt-6.2-sol, effort medium; 1791 in / 726 out tokens; usage.cost $0.011736; checked file sha256 7c0173810e7f2be838bc726de284e841658d39201d9e82dae396bffdef697ae2
+## Is a measurement worth it?
+- ADDED: none.
+- DROPPED: none.
+- CHANGED: none.
+- FORM: none.
+
+## Which material to measure
+- ADDED: none.
+- DROPPED: none.
+- CHANGED: none.
+- FORM: none.
+
+## Weighing disagreeing predictions
+- ADDED: none.
+- DROPPED: none.
+- CHANGED: none.
+- FORM: none.
+
+## Linked errors
+- ADDED: none.
+- DROPPED: none.
+- CHANGED: none.
+- FORM: none.
+
+## Several or noisy measurements
+- ADDED: none.
+- DROPPED: none.
+- CHANGED: none.
+- FORM: none.
+
+The rewrite preserves the advice in all five sections and turns it into steps without adding decision rules. “The expected value of sample information” is already in the source; the rewrite adds no expected-uptake calculation, credence- or probability-weighted average, or sum of probabilities times predictions.
+
+VERDICT: PASS
+

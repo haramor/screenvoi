@@ -1,0 +1,371 @@
+{
+  "date": "2026-12-09",
+  "repeat_index": 2,
+  "source_commit": "c4584dbe0c42042e85e58be106b0c3490601228b",
+  "provider": "OpenRouter",
+  "repeats_per_condition": 1,
+  "bootstrap": {
+    "unit": "group",
+    "n": 2000,
+    "seed": 0
+  },
+  "utility_units": "mmol/g",
+  "budget_usd": 12,
+  "budget_accounting": "Conservative reservation, reported OpenRouter cost settlement; uncertain failures retain reservations.",
+  "cells": [
+    {
+      "experiment": "A1",
+      "model": "anthropic/claude-haiku-5.5",
+      "task_set": "eval_test300",
+      "expected": 323,
+      "framing": "task_default",
+      "task_file_sha256": "f357db6fa477b1d652d519fe9f976beb32ad26bad384fd157a90f15ab6ec5eb8",
+      "run_id": "1e82c9acb9f6848c",
+      "harness_source_sha256": "f208c469330bd2dad8b593e8d9aa502898d7bc02e2a778992d5a4b7443d98165",
+      "dataset_sha256": "9dcac5fe71687d4800df6c382edb3557a98d8f18a33a13f0cb5594edcc717fd6",
+      "versions": {
+        "python": "3.13.5",
+        "openai": "3.63.0",
+        "anthropic": "2.17.0",
+        "numpy": "2.3.5",
+        "scipy": "1.17.1"
+      },
+      "skill": {
+        "path": "skills/blind/researcher/skill.md",
+        "sha256": "09711071002986343c94222d67dd88b87d3c530c7103725d18563e26b8a6c682"
+      },
+      "settings": {
+        "provider": "openai",
+        "model": "anthropic/claude-haiku-5.5",
+        "agent": "researcher-A1-haiku-rep2",
+        "system_role": "system",
+        "prompt_variant": "zero_shot",
+        "reasoning_effort": "medium",
+        "max_tokens": 16384,
+        "time_limit": 900,
+        "request_timeout": 600,
+        "python_timeout": 10,
+        "retries": 3,
+        "max_workers": 2,
+        "max_turns": 20,
+        "seed": 0,
+        "prices": {
+          "input": 0.09999999999999999,
+          "output": 0.5
+        },
+        "max_usd": 12
+      }
+    },
+    {
+      "experiment": "A1",
+      "model": "anthropic/claude-haiku-5.5",
+      "task_set": "eval_hard200",
+      "expected": 200,
+      "framing": "task_default",
+      "task_file_sha256": "8fce586688f2d37f070f598772d455f6ea8c0ba5cc375f4f3377a5a6faaf55d9",
+      "run_id": "dde53b54bdad1f46",
+      "harness_source_sha256": "f208c469330bd2dad8b593e8d9aa502898d7bc02e2a778992d5a4b7443d98165",
+      "dataset_sha256": "b7952ffe9a295f942e317c6571459ee81ce2ff6aa2c850234696b317835bb654",
+      "versions": {
+        "python": "3.13.5",
+        "openai": "3.63.0",
+        "anthropic": "2.17.0",
+        "numpy": "2.3.5",
+        "scipy": "1.17.1"
+      },
+      "skill": {
+        "path": "skills/blind/researcher/skill.md",
+        "sha256": "09711071002986343c94222d67dd88b87d3c530c7103725d18563e26b8a6c682"
+      },
+      "settings": {
+        "provider": "openai",
+        "model": "anthropic/claude-haiku-5.5",
+        "agent": "researcher-A1-haiku-rep2",
+        "system_role": "system",
+        "prompt_variant": "zero_shot",
+        "reasoning_effort": "medium",
+        "max_tokens": 16384,
+        "time_limit": 900,
+        "request_timeout": 600,
+        "python_timeout": 10,
+        "retries": 3,
+        "max_workers": 2,
+        "max_turns": 20,
+        "seed": 0,
+        "prices": {
+          "input": 0.09999999999999999,
+          "output": 0.5
+        },
+        "max_usd": 12
+      }
+    },
+    {
+      "experiment": "A2",
+      "model": "anthropic/claude-haiku-5.5",
+      "task_set": "eval_hard200",
+      "expected": 200,
+      "framing": "abstract",
+      "task_file_sha256": "8fce586688f2d37f070f598772d455f6ea8c0ba5cc375f4f3377a5a6faaf55d9",
+      "run_id": "243323e7e90d3fb9",
+      "harness_source_sha256": "f208c469330bd2dad8b593e8d9aa502898d7bc02e2a778992d5a4b7443d98165",
+      "dataset_sha256": "b7952ffe9a295f942e317c6571459ee81ce2ff6aa2c850234696b317835bb654",
+      "versions": {
+        "python": "3.13.5",
+        "openai": "3.63.0",
+        "anthropic": "2.17.0",
+        "numpy": "2.3.5",
+        "scipy": "1.17.1"
+      },
+      "skill": {
+        "path": "skills/blind/researcher/skill.md",
+        "sha256": "09711071002986343c94222d67dd88b87d3c530c7103725d18563e26b8a6c682"
+      },
+      "settings": {
+        "provider": "openai",
+        "model": "anthropic/claude-haiku-5.5",
+        "agent": "researcher-A2-haiku-rep2",
+        "system_role": "system",
+        "prompt_variant": "zero_shot",
+        "reasoning_effort": "medium",
+        "max_tokens": 16384,
+        "time_limit": 900,
+        "request_timeout": 600,
+        "python_timeout": 10,
+        "retries": 3,
+        "max_workers": 2,
+        "max_turns": 20,
+        "seed": 0,
+        "prices": {
+          "input": 0.09999999999999999,
+          "output": 0.5
+        },
+        "max_usd": 12,
+        "framing": "abstract"
+      }
+    },
+    {
+      "experiment": "A3",
+      "model": "deepseek/deepseek-v4.1-flash-1017",
+      "task_set": "eval_hard200",
+      "expected": 200,
+      "framing": "task_default",
+      "task_file_sha256": "8fce586688f2d37f070f598772d455f6ea8c0ba5cc375f4f3377a5a6faaf55d9",
+      "run_id": "4a4226ac99d1725d",
+      "harness_source_sha256": "f208c469330bd2dad8b593e8d9aa502898d7bc02e2a778992d5a4b7443d98165",
+      "dataset_sha256": "b7952ffe9a295f942e317c6571459ee81ce2ff6aa2c850234696b317835bb654",
+      "versions": {
+        "python": "3.13.5",
+        "openai": "3.63.0",
+        "anthropic": "2.17.0",
+        "numpy": "2.3.5",
+        "scipy": "1.17.1"
+      },
+      "skill": {
+        "path": "skills/blind/researcher/skill.md",
+        "sha256": "09711071002986343c94222d67dd88b87d3c530c7103725d18563e26b8a6c682"
+      },
+      "settings": {
+        "provider": "openai",
+        "model": "deepseek/deepseek-v4.1-flash-1017",
+        "agent": "researcher-A3-deepseek-rep2",
+        "system_role": "system",
+        "prompt_variant": "zero_shot",
+        "reasoning_effort": "medium",
+        "max_tokens": 16384,
+        "time_limit": 900,
+        "request_timeout": 600,
+        "python_timeout": 10,
+        "retries": 3,
+        "max_workers": 2,
+        "max_turns": 20,
+        "seed": 0,
+        "prices": {
+          "input": 0.02,
+          "output": 0.19999999999999998
+        },
+        "max_usd": 12
+      }
+    },
+    {
+      "experiment": "A3",
+      "model": "openai/gpt-6-luna",
+      "task_set": "eval_hard200",
+      "expected": 200,
+      "framing": "task_default",
+      "task_file_sha256": "8fce586688f2d37f070f598772d455f6ea8c0ba5cc375f4f3377a5a6faaf55d9",
+      "run_id": "e931f17140427322",
+      "harness_source_sha256": "f208c469330bd2dad8b593e8d9aa502898d7bc02e2a778992d5a4b7443d98165",
+      "dataset_sha256": "b7952ffe9a295f942e317c6571459ee81ce2ff6aa2c850234696b317835bb654",
+      "versions": {
+        "python": "3.13.5",
+        "openai": "3.63.0",
+        "anthropic": "2.17.0",
+        "numpy": "2.3.5",
+        "scipy": "1.17.1"
+      },
+      "skill": {
+        "path": "skills/blind/researcher/skill.md",
+        "sha256": "09711071002986343c94222d67dd88b87d3c530c7103725d18563e26b8a6c682"
+      },
+      "settings": {
+        "provider": "openai",
+        "model": "openai/gpt-6-luna",
+        "agent": "researcher-A3-luna-rep2",
+        "system_role": "system",
+        "prompt_variant": "zero_shot",
+        "reasoning_effort": "medium",
+        "max_tokens": 16384,
+        "time_limit": 900,
+        "request_timeout": 600,
+        "python_timeout": 10,
+        "retries": 3,
+        "max_workers": 2,
+        "max_turns": 20,
+        "seed": 0,
+        "prices": {
+          "input": 0.09999999999999999,
+          "output": 0.5
+        },
+        "max_usd": 12
+      }
+    },
+    {
+      "experiment": "A3",
+      "model": "qwen/qwen4-35b-a3b",
+      "task_set": "eval_hard200",
+      "expected": 200,
+      "framing": "task_default",
+      "task_file_sha256": "8fce586688f2d37f070f598772d455f6ea8c0ba5cc375f4f3377a5a6faaf55d9",
+      "run_id": "a372ecbc264f99bc",
+      "harness_source_sha256": "f208c469330bd2dad8b593e8d9aa502898d7bc02e2a778992d5a4b7443d98165",
+      "dataset_sha256": "b7952ffe9a295f942e317c6571459ee81ce2ff6aa2c850234696b317835bb654",
+      "versions": {
+        "python": "3.13.5",
+        "openai": "3.63.0",
+        "anthropic": "2.17.0",
+        "numpy": "2.3.5",
+        "scipy": "1.17.1"
+      },
+      "skill": {
+        "path": "skills/blind/researcher/skill.md",
+        "sha256": "09711071002986343c94222d67dd88b87d3c530c7103725d18563e26b8a6c682"
+      },
+      "settings": {
+        "provider": "openai",
+        "model": "qwen/qwen4-35b-a3b",
+        "agent": "researcher-A3-qwen-rep2",
+        "system_role": "system",
+        "prompt_variant": "zero_shot",
+        "reasoning_effort": "medium",
+        "max_tokens": 16384,
+        "time_limit": 900,
+        "request_timeout": 600,
+        "python_timeout": 10,
+        "retries": 3,
+        "max_workers": 2,
+        "max_turns": 20,
+        "seed": 0,
+        "prices": {
+          "input": 0.024,
+          "output": 0.144
+        },
+        "max_usd": 12
+      }
+    },
+    {
+      "experiment": "A4",
+      "model": "moonshotai/kimi-k3.1-pro",
+      "task_set": "eval_hard200",
+      "expected": 200,
+      "framing": "task_default",
+      "task_file_sha256": "8fce586688f2d37f070f598772d455f6ea8c0ba5cc375f4f3377a5a6faaf55d9",
+      "run_id": "c29d7bd7c444da4a",
+      "harness_source_sha256": "f208c469330bd2dad8b593e8d9aa502898d7bc02e2a778992d5a4b7443d98165",
+      "dataset_sha256": "b7952ffe9a295f942e317c6571459ee81ce2ff6aa2c850234696b317835bb654",
+      "versions": {
+        "python": "3.13.5",
+        "openai": "3.63.0",
+        "anthropic": "2.17.0",
+        "numpy": "2.3.5",
+        "scipy": "1.17.1"
+      },
+      "skill": {
+        "path": "skills/blind/researcher/skill.md",
+        "sha256": "09711071002986343c94222d67dd88b87d3c530c7103725d18563e26b8a6c682"
+      },
+      "settings": {
+        "provider": "openai",
+        "model": "moonshotai/kimi-k3.1-pro",
+        "agent": "researcher-A4-kimi-rep2",
+        "system_role": "system",
+        "prompt_variant": "zero_shot",
+        "reasoning_effort": "medium",
+        "max_tokens": 16384,
+        "time_limit": 900,
+        "request_timeout": 600,
+        "python_timeout": 10,
+        "retries": 3,
+        "max_workers": 2,
+        "max_turns": 20,
+        "seed": 0,
+        "prices": {
+          "input": 0.253,
+          "output": 8.1
+        },
+        "max_usd": 12
+      }
+    },
+    {
+      "experiment": "A5",
+      "model": "anthropic/claude-sonnet-5.5",
+      "task_set": "eval_hard200",
+      "expected": 200,
+      "framing": "task_default",
+      "task_file_sha256": "8fce586688f2d37f070f598772d455f6ea8c0ba5cc375f4f3377a5a6faaf55d9",
+      "run_id": "79732a4e63c4d0f0",
+      "harness_source_sha256": "f208c469330bd2dad8b593e8d9aa502898d7bc02e2a778992d5a4b7443d98165",
+      "dataset_sha256": "b7952ffe9a295f942e317c6571459ee81ce2ff6aa2c850234696b317835bb654",
+      "versions": {
+        "python": "3.13.5",
+        "openai": "3.63.0",
+        "anthropic": "2.17.0",
+        "numpy": "2.3.5",
+        "scipy": "1.17.1"
+      },
+      "skill": {
+        "path": "skills/blind/researcher/skill.md",
+        "sha256": "09711071002986343c94222d67dd88b87d3c530c7103725d18563e26b8a6c682"
+      },
+      "settings": {
+        "provider": "openai",
+        "model": "anthropic/claude-sonnet-5.5",
+        "agent": "researcher-A5-sonnet-rep2",
+        "system_role": "system",
+        "prompt_variant": "zero_shot",
+        "reasoning_effort": "medium",
+        "max_tokens": 16384,
+        "time_limit": 900,
+        "request_timeout": 600,
+        "python_timeout": 10,
+        "retries": 3,
+        "max_workers": 2,
+        "max_turns": 20,
+        "seed": 0,
+        "prices": {
+          "input": 2.0,
+          "output": 10.0
+        },
+        "max_usd": 12
+      }
+    }
+  ],
+  "limitations": [
+    "This bundle contains one repeat per condition; other repeats are stored separately.",
+    "No new no-skill controls were run; absolute scores alone do not establish skill gains.",
+    "A2 abstracts task wording and labels; the shared measure tool description still mentions CO2 uptake.",
+    "Incomplete episodes retain their failure regret; completed episodes may contain recovered errors."
+  ],
+  "account_usage_delta_usd": 15.416957252000003,
+  "reported_episode_cost_usd": 9.893054129896,
+  "episodes_sha256": "a708878c46c63b530579ea1b960bec1f4e30b81c82172588a395a308f68251b1"
+}

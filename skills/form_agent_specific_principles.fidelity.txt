@@ -1,0 +1,215 @@
+=== write attempt 1: anthropic/claude-sonnet-5.5, effort medium; 1756 in / 919 out tokens; usage.cost $0.012702
+words 549 (source 495, +10.9%); blinded sha256 9735d39434139e929087fbba5085c52bcb69e218542c55c0a1296917feba2d5f
+
+--- check prompt (source and rewrite inserted at the end) ---
+You are checking a rewrite of a skill (advice given to an AI agent) for fidelity. The skill is given to an AI agent that must recommend one porous material for capturing CO2. For each candidate material it is told either a measured value or the disagreeing predictions of two or three computational methods with its credence in each; sometimes one modelling error is shared by several materials. Before choosing it may run a few measurements (sometimes free, sometimes costly, sometimes noisy). The skill is shown to the agent as text before the task.
+
+The rewrite was meant to keep the content exactly the same and change only the form: every piece of advice stated as a principle only (what is true, what matters and why), with all ordered actions removed: no imperatives such as write down / list / compute / recompute / choose / measure, no step sequences (before / then / after each), no instruction to use the Python tool (a principle such as 'these sums are easy to get wrong by hand' is acceptable). Every piece of content, including definitions, must be kept.
+
+Go through the five sections one by one. For each section list, as short bullet points quoting the relevant text:
+- ADDED: advice, quantities, computations, definitions or decision rules in the rewrite that the source section does not contain (including anything made more specific than the source states);
+- DROPPED: advice, claims, definitions or exceptions in the source section that are missing from the rewrite;
+- CHANGED: points whose meaning differs between source and rewrite;
+- FORM: any remaining procedural instruction in the rewrite (imperatives, ordered steps, 'then' / 'after each result' sequences, instructions to use a tool), quoted.
+Write "none" when a list is empty. Be strict but do not report pure rewording that keeps the meaning, or the change of form that was requested, as a problem. Advice moved to a different section counts as DROPPED in one and ADDED in the other.
+Then give an overall summary in two or three sentences and a final line that is exactly "VERDICT: PASS" (no ADDED, DROPPED, CHANGED or FORM problems of substance) or "VERDICT: ISSUES".
+
+--- end check prompt ---
+
+=== fidelity check of attempt 1: openai/gpt-6.2-sol, effort medium; 1702 in / 1562 out tokens; usage.cost $0.0198735; checked file sha256 9735d39434139e929087fbba5085c52bcb69e218542c55c0a1296917feba2d5f
+## 1. Is a measurement worth it?
+
+- **ADDED:** none.
+- **DROPPED:** “Before acting, write down each material’s expected uptake … and the material you would choose right now.” The rewrite defines expected uptake and says a best choice exists, but no longer explicitly identifies those values and the current choice as the baseline for assessing measurements. Writing them down is a procedural detail, not a required part of the rewrite.
+- **CHANGED:** none.
+- **FORM:** “the right course is to choose immediately” still directs an action and its timing.
+- **FORM:** “An episode must end with a choice, made through the choose call, before time or replies run out” still directs a specific call by a deadline.
+
+## 2. Which material to measure
+
+- **ADDED:** none.
+- **DROPPED:** none.
+- **CHANGED:** none.
+- **FORM:** none.
+
+## 3. Weighing disagreeing predictions
+
+- **ADDED:** none.
+- **DROPPED:** none.
+- **CHANGED:** none.
+- **FORM:** none.
+
+## 4. Linked errors
+
+- **ADDED:** “These sums are easy to get wrong by hand.” This is an acceptable principle in place of calculator guidance, but that guidance belongs to “Several or noisy measurements” in the source.
+- **DROPPED:** “before choosing” tied the Bayesian updates to the final decision: the choice is to be based on the updated linked-material estimates. The rewrite describes the updates but leaves that connection implicit.
+- **CHANGED:** none.
+- **FORM:** “After each result, P(S) is updated by Bayes’ rule, and with it every linked material’s probabilities and expected uptake” retains the result-triggered update sequence in passive voice.
+
+## 5. Several or noisy measurements
+
+- **ADDED:** none.
+- **DROPPED:** “Use the Python calculator for these sums.” The tool instruction itself was meant to go, but its principle-form counterpart, “These sums are easy to get wrong by hand,” was moved to “Linked errors.”
+- **CHANGED:** “After every result, recompute expected uptakes” became “After every result, expected uptakes change.” Reassessment is needed even when a result leaves some or all expected uptakes unchanged.
+- **FORM:** “measuring should stop as soon as no remaining measurement can change the choice or none is worth its cost” retains a timed stopping instruction.
+
+The rewrite preserves the measurement-ranking and prediction-weighting sections. Elsewhere, it retains procedural language, moves the calculation caution to a different section, and replaces the need to reassess expected uptakes with a claim that they always change.
+
+VERDICT: ISSUES
+
+--- attempt 1 output (replaced by attempt 2) ---
+# Rules for deciding what to measure
+
+## Is a measurement worth it?
+
+Each material has an expected uptake, which is the credence-weighted average of its predictions, and one material is the best choice at any given moment. A measurement is worth running only if some possible result would make a different material the best choice. If no result can change the choice, measuring is pointless even when it is free, and the right course is to choose immediately. If some result can change the choice and measurements are free and exact, taking the measurement is always right; skipping a free measurement that could change the decision is the most common mistake. With costs, a measurement is worth it only if the expected improvement in the chosen material's uptake is larger than the cost. An episode must end with a choice, made through the choose call, before time or replies run out.
+
+## Which material to measure
+
+The material with the widest disagreement is not, by default, the most valuable one to measure, and a material is not worth measuring merely because its best case is high. The value of a candidate measurement comes from its possible results and their probabilities: for each result there is a material that would be chosen, and the value is the expected uptake of that choice, weighted by the probabilities of the results. The best measurement is the one with the highest expected uptake after measuring. Usually that is a material whose plausible values straddle the current best expected value. Known materials never need measuring.
+
+## Weighing disagreeing predictions
+
+The stated credences are calibrated, so they are probabilities. A material's value for choosing is its expected uptake, the sum of probability times prediction. The most likely prediction, the highest possible value, and the verdict of the method considered more reputable are not the right basis for choosing, because the score rewards expected uptake. Materials are compared only by expected uptake when choosing, and by their full range of outcomes when deciding what to measure.
+
+## Linked errors
+
+When the task states a shared unknown S linking several materials, their outcomes are not independent. A measurement of one linked material changes the probability of S, which changes every other member's probabilities. After each result, P(S) is updated by Bayes' rule, and with it every linked material's probabilities and expected uptake; updating only the measured material is an error. A linked material can be worth measuring for what it reveals about the others, even if it would never be chosen. If there are two shared unknowns (S1, S2), they are independent of each other. These sums are easy to get wrong by hand.
+
+## Several or noisy measurements
+
+With more than one measurement, the sequence matters: the best first measurement is the one that leads to the best final choice after all remaining measurements, which is not always the best single measurement. Two measurements can be worth their cost even when one alone is not. With noisy measurements, a reading only shifts probabilities, and measuring the same material again can be the right move when it is still decisive. After every result, expected uptakes change, and measuring should stop as soon as no remaining measurement can change the choice or none is worth its cost.
+--- end attempt 1 output ---
+
+=== write attempt 2: anthropic/claude-sonnet-5.5, effort medium; 2317 in / 945 out tokens; usage.cost $0.014084
+words 564 (source 495, +13.9%); blinded sha256 ab79ee36eb19ea65d7dc484f3e13ddeed4bbba966b5e78fefba870faecf25bce
+
+=== fidelity check of attempt 2: openai/gpt-6.2-sol, effort medium; 1711 in / 1192 out tokens; usage.cost $0.016196; checked file sha256 ab79ee36eb19ea65d7dc484f3e13ddeed4bbba966b5e78fefba870faecf25bce
+## Is a measurement worth it?
+- **ADDED:** “Only a material chosen through the choose call before time or replies run out is scored” and “an episode that ends without a choice earns nothing.” The source requires a timely `choose` call but does not specify either scoring rule.
+- **DROPPED:** none
+- **CHANGED:** none
+- **FORM:** none
+
+## Which material to measure
+- **ADDED:** none
+- **DROPPED:** none
+- **CHANGED:** none
+- **FORM:** none
+
+## Weighing disagreeing predictions
+- **ADDED:** none
+- **DROPPED:** none
+- **CHANGED:** none
+- **FORM:** none
+
+## Linked errors
+- **ADDED:** none
+- **DROPPED:** none
+- **CHANGED:** “Each result … changes P(S) … and through it every linked material’s probabilities and expected uptake” says every linked expected uptake changes. The source says to “recompute every linked material’s probabilities and expected uptake”; a recomputed expected uptake can stay the same.
+- **FORM:** none
+
+## Several or noisy measurements
+- **ADDED:** none
+- **DROPPED:** none
+- **CHANGED:** none
+- **FORM:** none
+
+The rewrite removes the procedural instructions and preserves most of the decision advice. It adds scoring mechanics not stated in the source and turns the need to update linked estimates into a guarantee that every linked expected uptake changes.
+
+VERDICT: ISSUES
+
+=== HAND FIXES after attempt 2 (minimal wording; one regeneration left unused to keep control of the wording; diff attempt-2 output -> final):
+5c5
+< Each material's expected uptake (the credence-weighted average of its predictions) and the material that would be chosen right now form the baseline against which any measurement is judged. A measurement is worth running only if some possible result would lead to a different material being chosen. If no result can change the choice, a measurement has no value even when it is free, and there is nothing to gain by delaying the choice. If some result can change the choice and measurements are free and exact, taking the measurement is always right; skipping a free measurement that could change the decision is the most common mistake. When measurements have costs, a measurement is worth it only if the expected improvement in the chosen material's uptake is larger than the cost. Only a material chosen through the choose call before time or replies run out is scored, so an episode that ends without a choice earns nothing.
+---
+> Each material's expected uptake (the credence-weighted average of its predictions) and the material that would be chosen right now form the baseline against which any measurement is judged. A measurement is worth running only if some possible result would lead to a different material being chosen. If no result can change the choice, a measurement has no value even when it is free, and there is nothing to gain by delaying the choice. If some result can change the choice and measurements are free and exact, taking the measurement is always right; skipping a free measurement that could change the decision is the most common mistake. When measurements have costs, a measurement is worth it only if the expected improvement in the chosen material's uptake is larger than the cost. An episode is complete only when it ends with a choice made through the choose call before time or replies run out.
+17c17
+< When the task states a shared unknown S linking several materials, their outcomes are not independent. A measurement of one linked material changes the probability of S, which changes every other member's probabilities. Each result on a linked material changes P(S) by Bayes' rule, and through it every linked material's probabilities and expected uptake; the updated values are what the choice rests on, so a choice based on the measured material alone is wrong. A linked material can be worth measuring for what it reveals about the others, even if it would never be chosen. Two shared unknowns, S1 and S2, are independent of each other.
+---
+> When the task states a shared unknown S linking several materials, their outcomes are not independent. A measurement of one linked material changes the probability of S, which changes every other member's probabilities. Each result on a linked material bears on P(S) by Bayes' rule, and through it on every linked material's probabilities and expected uptake; the updated values are what the choice rests on, so a choice based on the measured material alone is wrong. A linked material can be worth measuring for what it reveals about the others, even if it would never be chosen. Two shared unknowns, S1 and S2, are independent of each other.
+final words 562 (source 495); final blinded sha256 36b5b76896fd6b857cc52313eb7ee3f39e611f4819b47b5c089ce652f18ddf26
+Below: confirmation check of this final file (labelled attempt 3 by the script; not a regeneration).
+
+=== fidelity check of attempt 3: openai/gpt-6.2-sol, effort medium; 1708 in / 1462 out tokens; usage.cost $0.0188885; checked file sha256 36b5b76896fd6b857cc52313eb7ee3f39e611f4819b47b5c089ce652f18ddf26
+## Is a measurement worth it?
+- ADDED: none
+- DROPPED: none
+- CHANGED: none
+- FORM: none
+
+## Which material to measure
+- ADDED: none
+- DROPPED: none
+- CHANGED: none
+- FORM: none
+
+## Weighing disagreeing predictions
+- ADDED: none
+- DROPPED: none
+- CHANGED: none
+- FORM: none
+
+## Linked errors
+- ADDED: none
+- DROPPED: none
+- CHANGED: “Do not update only the measured material” becomes “a choice based on the measured material alone is wrong.” The source warns against leaving the other materials’ estimates stale; the rewrite’s warning is about ignoring those materials when choosing. The preceding clause still conveys that all linked estimates are affected.
+- FORM: none
+
+## Several or noisy measurements
+- ADDED: none
+- DROPPED: none
+- CHANGED: “Stop as soon as … none is worth its cost” becomes “Further measurement has no value once … none is worth its cost.” A measurement can have positive expected benefit without enough benefit to justify its cost.
+- FORM: none
+
+The first three sections preserve the advice, and no procedural instructions remain. The last two sections shift the warning about updating linked materials and blur the distinction between having no benefit and not being worth the cost. The calculator sentence uses the principle-only replacement explicitly allowed by the prompt.
+
+VERDICT: ISSUES
+
+=== HAND FIXES round 2 (after the confirmation check above; diff -> final):
+17c17
+< When the task states a shared unknown S linking several materials, their outcomes are not independent. A measurement of one linked material changes the probability of S, which changes every other member's probabilities. Each result on a linked material bears on P(S) by Bayes' rule, and through it on every linked material's probabilities and expected uptake; the updated values are what the choice rests on, so a choice based on the measured material alone is wrong. A linked material can be worth measuring for what it reveals about the others, even if it would never be chosen. Two shared unknowns, S1 and S2, are independent of each other.
+---
+> When the task states a shared unknown S linking several materials, their outcomes are not independent. A measurement of one linked material changes the probability of S, which changes every other member's probabilities. Each result on a linked material bears on P(S) by Bayes' rule, and through it on every linked material's probabilities and expected uptake; the updated values are what the choice rests on, so updating only the measured material is an error. A linked material can be worth measuring for what it reveals about the others, even if it would never be chosen. Two shared unknowns, S1 and S2, are independent of each other.
+21c21
+< With more than one measurement, the best first measurement is the one that leads to the best final choice after all remaining measurements, which is not always the best single measurement. Two measurements can be worth their cost even when one alone is not. With noisy measurements, a reading only shifts probabilities, and measuring the same material again can be the right move when it is still decisive. The expected uptakes that matter for choosing and for stopping are those that take every result so far into account. Further measurement has no value once no remaining measurement can change the choice or none is worth its cost. These sums are easy to get wrong by hand.
+---
+> With more than one measurement, the best first measurement is the one that leads to the best final choice after all remaining measurements, which is not always the best single measurement. Two measurements can be worth their cost even when one alone is not. With noisy measurements, a reading only shifts probabilities, and measuring the same material again can be the right move when it is still decisive. The expected uptakes that matter for choosing and for stopping are those that take every result so far into account. Further measurement is not worthwhile once no remaining measurement can change the choice or none is worth its cost. These sums are easy to get wrong by hand.
+final words 560 (source 495); final blinded sha256 2031877b6e354120c8f30a099b02717283c46aaf203a9c0e8fb860537865da7c
+Below: confirmation check of this final file (labelled attempt 4 by the script; not a regeneration).
+
+=== fidelity check of attempt 4: openai/gpt-6.2-sol, effort medium; 1706 in / 931 out tokens; usage.cost $0.0135735; checked file sha256 2031877b6e354120c8f30a099b02717283c46aaf203a9c0e8fb860537865da7c
+### Is a measurement worth it?
+- **ADDED:** none
+- **DROPPED:** none
+- **CHANGED:** none
+- **FORM:** none
+
+### Which material to measure
+- **ADDED:** none
+- **DROPPED:** none
+- **CHANGED:** none
+- **FORM:** none
+
+### Weighing disagreeing predictions
+- **ADDED:** none
+- **DROPPED:** none
+- **CHANGED:** none
+- **FORM:** none
+
+### Linked errors
+- **ADDED:** none
+- **DROPPED:** none
+- **CHANGED:** none
+- **FORM:** none
+
+### Several or noisy measurements
+- **ADDED:** none
+- **DROPPED:** none
+- **CHANGED:** none
+- **FORM:** none
+
+The rewrite preserves the definitions, decision rules, and exceptions in their original sections. Phrases such as “after each possible result” describe hypothetical outcomes rather than ordered instructions, and “These sums are easy to get wrong by hand” is the explicitly permitted principle-form replacement for the Python instruction.
+
+VERDICT: PASS
+

@@ -1,0 +1,1 @@
+{"distilled": "tinker://8d2e5cc3-c1e7-5daa-aed8-349f44b4c365:train:0/sampler_weights/opd_lfr3-step012", "control": "tinker://c3038e7c-6ae5-5a92-8453-f6aa4d1e8435:train:0/sampler_weights/opd_noskill_control-step004", "rule": "lowest validation NR among steps 4/8/12, no skill"}

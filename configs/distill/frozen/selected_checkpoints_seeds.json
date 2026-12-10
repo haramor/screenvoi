@@ -1,0 +1,33 @@
+{
+ "rule": "lowest validation NR among steps 4..36 (ties -> earlier), no skill; follow-on 2 runs",
+ "placebo36_s0": {
+  "run": "opd_placebo_s36_seed0",
+  "path": "tinker://d8808550-83e2-56c9-aa52-034c5fd6884f:train:0/sampler_weights/opd_placebo_s36_seed0-step012",
+  "step": 12,
+  "val_nr": 0.33939961138225766
+ },
+ "distilled36_s1": {
+  "run": "opd_lfr3_s36_seed1",
+  "path": "tinker://767e3216-6d89-5d5e-93cf-dca6e1667c55:train:0/sampler_weights/opd_lfr3_s36_seed1-step036",
+  "step": 36,
+  "val_nr": 0.25144921304577866
+ },
+ "distilled36_s2": {
+  "run": "opd_lfr3_s36_seed2",
+  "path": "tinker://0157c7ff-8405-5afe-b020-df10b92e9688:train:0/sampler_weights/opd_lfr3_s36_seed2-step028",
+  "step": 28,
+  "val_nr": 0.19996791949591564
+ },
+ "placebo36_s1": {
+  "run": "opd_placebo_s36_seed1",
+  "path": "tinker://488076c3-fcca-591e-88f6-5adab8b51a87:train:0/sampler_weights/opd_placebo_s36_seed1-step012",
+  "step": 12,
+  "val_nr": 0.3941334311577939
+ },
+ "placebo36_s2": {
+  "run": "opd_placebo_s36_seed2",
+  "path": "tinker://d0f0fd15-6150-54de-a6c2-24447cedbace:train:0/sampler_weights/opd_placebo_s36_seed2-step028",
+  "step": 28,
+  "val_nr": 0.3835737849760573
+ }
+}

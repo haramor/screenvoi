@@ -1,0 +1,48 @@
+We are studying whether a skill helps an AI agent because of what it says (its content) or how it says it (explicit steps versus stated principles). You will rewrite one skill so that its form changes and its content stays exactly the same.
+
+The skill is given to an AI agent that must recommend one porous material for capturing CO2. For each candidate material it is told either a measured value or the disagreeing predictions of two or three computational methods with its credence in each; sometimes one modelling error is shared by several materials. Before choosing it may run a few measurements (sometimes free, sometimes costly, sometimes noisy). The skill is shown to the agent as text before the task.
+
+Rewrite the skill so that every piece of its advice becomes an explicit step the agent carries out during the task: concrete actions in the imperative ("Write down ...", "For each material, list ...", "Then ...", "After each result, ..."), in the order the agent would do them within each section. The agent should be able to follow each section as a procedure.
+
+Rules:
+1. Add NO new advice. Every step must carry out advice that is already in the source, and nothing more. Do not introduce any quantity, formula, calculation or decision rule that the source does not state. In particular, the source does NOT tell the agent to compute an expected value, an expected uptake, a credence-weighted or probability-weighted average of predictions, or a sum of probability times prediction: do not introduce any of these. (The source names "the expected value of sample information" and explains it as "the gain you expect from a result, judged before you see it"; a step may ask the agent to judge that gain before measuring, exactly as the source describes it, but must not add a formula for it.)
+2. Where the source's advice is vague, turn it into concrete actions that do exactly that and no more. Example: "give more weight to the method with lower uncertainty and a record of agreeing with measurements on similar systems" becomes steps such as "For each material whose predictions disagree, note which method has the lower uncertainty and which has the better record on similar systems. Give that method's prediction more weight in your judgement of the material." Do not make it more precise than the source (no numbers, thresholds or weights that the source does not give).
+3. Drop nothing: every piece of advice in the source must appear as one or more steps, in the section where it is now.
+4. Keep the title line and the five section headings exactly as they are (same text, same order). No other headings.
+5. You may use numbered or bulleted steps or short imperative sentences. Use the source's vocabulary; you may say "material" where the source says "candidate".
+6. Length: about the same as the source (558 words including headings); stay within 10% of that.
+
+An earlier rewrite was checked and had these problems; avoid them:
+- Weighing disagreeing predictions: the source describes ONE method that has both lower uncertainty and a record of agreeing with measurements on similar systems. Do not split these into two separate notes that could point to different methods; the step should identify the method that has lower uncertainty and such a record, and give its prediction more weight.
+- Which material to measure: do not require listing or reviewing every possible experiment (the source only says to choose the experiment that gives the most useful information for its cost). Keep the source's hedge: experiments that tell you about more than one material or reveal which prediction method can be trusted are OFTEN the most valuable; do not turn this into a blanket preference.
+- Turn every remaining admonition into a concrete action that does what it says and no more (for example 'Weigh cost honestly' and 'a mistake in the logic is far more likely than a discovery' were left as bare statements).
+- Length: the earlier rewrites were 14-16% longer than the source; stay within 10% (at most 610 words). Be concise.
+- Do not add inventory steps the source does not ask for (an earlier rewrite had 'List the experiments you could run' and 'List the predictions that agree. For each, note what it depends on'). Each step should do exactly the action the source describes, e.g. 'Identify the shared source explicitly' rather than an inventory of all dependencies.
+- Keep conditions attached to their advice: 'find exactly which assumption failed' belongs to the case where a result contradicts your expectation, in the same step.
+- Keep the source's claim that agreement across repeated, independent trials is what makes a result trustworthy (e.g. 'Trust a result only once repeated, independent trials agree'), not merely 'look for agreement'.
+
+Reply with the rewritten skill in Markdown and nothing else.
+
+=== SOURCE SKILL ===
+# Advice from researchers on deciding what to measure
+
+## Is a measurement worth it?
+
+Measure only while the answer could still move your recommendation. Before running anything, ask: even if this result came back as surprising as is plausible, would I recommend something different? If not, the measurement buys nothing, however cheap or interesting it is. Stop when the remaining uncertainty is bounded tightly enough that no further result is likely to change the recommendation, or when what another result could gain no longer justifies its cost. This is the expected value of sample information: the gain you expect from a result, judged before you see it. Something already well established needs no new experiment to confirm it. A result your recommendation leans on heavily, and that nothing has yet confirmed, deserves a check before you commit to it.
+
+## Which material to measure
+
+First say exactly what you are trying to find out and what decision it serves. Then choose the experiment that gives the most useful information for what it costs. That is not necessarily the candidate with the best predicted outcome. The most valuable experiments often tell you about more than one candidate, or reveal which of your prediction methods can be trusted. Use what you already know, including earlier results and established knowledge, to rule candidates out or make one stand out before spending resources. Weigh cost honestly. A cheap experiment that settles the question is better than an expensive one that only narrows it, and keeping something in reserve lets you recover if the first attempt is uninformative.
+
+## Weighing disagreeing predictions
+
+When predictions disagree, give more weight to the method with lower uncertainty and a record of agreeing with measurements on similar systems. Do not average blindly or pick the most impressive number. Look at the assumptions and limitations behind each method, and at what else could explain the gap, such as a confounding factor one method ignores. Find which uncertain inputs the conclusion is most sensitive to: those are the ones worth resolving. If a result contradicts your expectation, go back through the reasoning step by step. A mistake in the logic is far more likely than a discovery, and finding exactly which assumption failed is what improves the next decision.
+
+## Linked errors
+
+Several predictions agreeing is not strong evidence if they share the same source of error. Results that depend on a common assumption, model or instrument are not independent: treat them as one piece of evidence that can fail all at once, not as many confirmations. Identify the shared source explicitly. Prefer conclusions that would still hold if that shared error were present, and when you learn something about the shared source, update every result that depends on it.
+
+## Several or noisy measurements
+
+A single noisy reading is weak evidence. Agreement across repeated, independent trials is what makes a result trustworthy, and an isolated result that disagrees with an otherwise consistent set is a reason to look for an error before acting on it. How many repetitions are enough depends on the noise and on how much the decision hinges on the result. Do not fix the number in advance. After each result, update what you believe, then ask again whether one more measurement could still change the recommendation. Stop as soon as it could not.
+=== END SOURCE SKILL ===

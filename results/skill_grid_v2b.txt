@@ -1,0 +1,124 @@
+== Skill x model grid, eval_hard200 (blinded skills), v2b runs and Sarah's bundles only (no-skill baseline from the same harness), pooled per task
+   change = regret(skill) - regret(none) of the same model; 95% paired bootstrap CI over linked task groups (2000 resamples, seed 0).
+   components: change in measure / stop / choice / fail regret (shares of available VOI; they add up to the change).
+   runs: number of 200-episode runs pooled (o = old harness, v = v2b, b = Sarah's bundle); failed = failed episodes over all runs (z = of which 0-turn, i.e. no model reply); $ = usage.cost summed over runs.
+
+claude-haiku-5.5
+  condition                      runs  regret     change vs none [95% CI]   measure    stop  choice    fail         failed       $
+  none                         3 (3v)   0.561                  (baseline)     0.153   0.106   0.302   0.000          0/600    1.06
+  placebo                      3 (3v)   0.477  -0.084 [-0.202,+0.040]    +0.007  +0.009  -0.100  +0.000          0/600    1.24
+  textbook                     3 (3v)   0.442  -0.119 [-0.233,-0.007]*   -0.013  -0.012  -0.094  +0.000          0/600    1.55
+  model_gpt-6.2-sol            3 (3v)   0.261  -0.300 [-0.419,-0.187]*   -0.005  -0.029  -0.267  +0.000          0/600    1.26
+  model_claude-sonnet-5.5      3 (3v)   0.380  -0.181 [-0.312,-0.043]*   +0.009  -0.028  -0.162  +0.000          0/600    1.29
+  model_gemini-4-hydrogen      3 (3v)   0.398  -0.163 [-0.282,-0.049]*   -0.000  -0.029  -0.133  +0.000          0/600    1.32
+  agent_specific               3 (3v)   0.290  -0.271 [-0.385,-0.169]*   +0.009  -0.034  -0.245  +0.000          0/600    1.35
+  expert_procedure             3 (3v)   0.356  -0.205 [-0.333,-0.058]*   -0.044  -0.038  -0.123  +0.000          0/600    1.45
+  learned_feedback_r3          3 (3v)   0.221  -0.340 [-0.459,-0.234]*   +0.003  -0.065  -0.278  +0.000          0/600    2.05
+  learned_nofeedback_r3       MISSING
+  researcher                 4 (2b2v)   0.509  -0.052 [-0.150,+0.043]    +0.025  -0.015  -0.062  +0.000          0/800    1.60
+
+claude-sonnet-5.5
+  condition                      runs  regret     change vs none [95% CI]   measure    stop  choice    fail         failed       $
+  none                         1 (1v)   0.298                  (baseline)     0.146   0.152   0.000   0.000          0/200    2.85
+  placebo                     MISSING
+  textbook                    MISSING
+  model_gpt-6.2-sol           MISSING
+  model_claude-sonnet-5.5     MISSING
+  model_gemini-4-hydrogen     MISSING
+  agent_specific              MISSING
+  expert_procedure            MISSING
+  learned_feedback_r3         MISSING
+  learned_nofeedback_r3        1 (1v)   0.237  -0.061 [-0.096,-0.029]*   +0.015  -0.076  -0.000  +0.000          0/200    4.58
+  researcher                 3 (2b1v)   0.298  -0.000 [-0.027,+0.026]    +0.010  -0.012  +0.001  +0.000          0/600   11.14
+
+deepseek-v4.1-flash-1017
+  condition                      runs  regret     change vs none [95% CI]   measure    stop  choice    fail         failed       $
+  none                         1 (1v)   0.206                  (baseline)     0.039   0.023   0.062   0.083          1/200    0.40
+  placebo                      1 (1v)   0.125  -0.081 [-0.278,+0.088]    -0.001  -0.003  +0.006  -0.083          0/200    0.53
+  textbook                     1 (1v)   0.059  -0.147 [-0.343,-0.003]*   -0.016  -0.022  -0.025  -0.083          0/200    0.51
+  model_gpt-6.2-sol            1 (1v)   0.085  -0.121 [-0.315,+0.026]    -0.016  -0.023  +0.001  -0.083          0/200    0.54
+  model_claude-sonnet-5.5      1 (1v)   0.137  -0.069 [-0.271,+0.109]    +0.016  -0.006  +0.005  -0.083          0/200    0.52
+  model_gemini-4-hydrogen      1 (1v)   0.037  -0.169 [-0.350,-0.042]*   -0.006  -0.019  -0.062  -0.083          0/200    0.52
+  agent_specific               1 (1v)   0.128  -0.078 [-0.283,+0.085]    +0.000  -0.000  +0.004  -0.083          0/200    0.54
+  expert_procedure             1 (1v)   0.016  -0.190 [-0.376,-0.063]*   -0.026  -0.019  -0.062  -0.083          0/200    0.34
+  learned_feedback_r3          1 (1v)   0.044  -0.162 [-0.349,-0.026]*   -0.010  -0.008  -0.062  -0.083          0/200    0.45
+  learned_nofeedback_r3        1 (1v)   0.082  -0.124 [-0.318,+0.014]    +0.012  +0.000  -0.053  -0.083          0/200    0.47
+  researcher                 3 (2b1v)   0.139  -0.067 [-0.267,+0.089]    +0.006  -0.010  -0.011  -0.051          1/600    1.58
+
+gpt-6-luna
+  condition                      runs  regret     change vs none [95% CI]   measure    stop  choice    fail         failed       $
+  none                         2 (2v)   0.146                  (baseline)     0.059   0.007   0.080   0.000          0/400    0.54
+  placebo                      2 (2v)   0.113  -0.033 [-0.098,+0.027]    +0.018  +0.004  -0.055  +0.000          0/400    0.54
+  textbook                     2 (2v)   0.087  -0.059 [-0.118,-0.007]*   -0.001  +0.002  -0.060  +0.000          0/400    0.57
+  model_gpt-6.2-sol            2 (2v)   0.127  -0.018 [-0.093,+0.066]    -0.000  +0.003  -0.021  +0.000          0/400    0.51
+  model_claude-sonnet-5.5      2 (2v)   0.183  +0.037 [-0.050,+0.132]    +0.015  +0.009  +0.014  +0.000          0/400    0.49
+  model_gemini-4-hydrogen      2 (2v)   0.105  -0.040 [-0.107,+0.021]    +0.005  -0.001  -0.044  +0.000          0/400    0.53
+  agent_specific               2 (2v)   0.129  -0.017 [-0.095,+0.066]    +0.007  +0.005  -0.028  +0.000          0/400    0.56
+  expert_procedure             2 (2v)   0.025  -0.121 [-0.184,-0.068]*   -0.055  -0.007  -0.059  +0.000          0/400    0.40
+  learned_feedback_r3          2 (2v)   0.098  -0.047 [-0.137,+0.064]    -0.019  -0.004  -0.024  +0.000          0/400    0.61
+  learned_nofeedback_r3        2 (2v)   0.137  -0.009 [-0.082,+0.069]    +0.035  +0.000  -0.044  +0.000          0/400    0.54
+  researcher                 4 (2b2v)   0.153  +0.007 [-0.058,+0.066]    +0.009  +0.011  -0.013  +0.000          0/800    1.10
+
+kimi-k3.1-pro
+  condition                      runs  regret     change vs none [95% CI]   measure    stop  choice    fail         failed       $
+  none                         1 (1v)   0.406                  (baseline)     0.179   0.079   0.148   0.000          0/200    3.19
+  placebo                     MISSING
+  textbook                    MISSING
+  model_gpt-6.2-sol            1 (1v)   0.318  -0.088 [-0.234,+0.047]    -0.049  -0.036  -0.004  +0.000          0/200    3.79
+  model_claude-sonnet-5.5     MISSING
+  model_gemini-4-hydrogen     MISSING
+  agent_specific               1 (1v)   0.267  -0.139 [-0.291,-0.004]*   -0.031  -0.054  -0.054  +0.000          0/200    4.29
+  expert_procedure             1 (1v)   0.072  -0.334 [-0.468,-0.207]*   -0.171  -0.075  -0.087  +0.000          0/200    4.54
+  learned_feedback_r3         MISSING
+  learned_nofeedback_r3       MISSING
+  researcher                 3 (2b1v)   0.399  -0.007 [-0.139,+0.117]    -0.013  -0.013  +0.019  +0.000          0/600   11.03
+
+qwen4-35b-a3b
+  condition                      runs  regret     change vs none [95% CI]   measure    stop  choice    fail         failed       $
+  none                         1 (1v)   0.712                  (baseline)     0.216   0.143   0.271   0.082          2/200    0.36
+  placebo                     MISSING
+  textbook                    MISSING
+  model_gpt-6.2-sol           MISSING
+  model_claude-sonnet-5.5      1 (1v)   0.570  -0.142 [-0.425,+0.091]    -0.051  +0.034  -0.043  -0.082          0/200    0.38
+  model_gemini-4-hydrogen      1 (1v)   0.497  -0.215 [-0.428,-0.017]*   -0.068  -0.022  -0.104  -0.022          1/200    0.40
+  agent_specific              MISSING
+  expert_procedure            MISSING
+  learned_feedback_r3          1 (1v)   0.556  -0.156 [-0.462,+0.129]    -0.023  -0.033  -0.132  +0.031          2/200    0.43
+  learned_nofeedback_r3        1 (1v)   0.583  -0.129 [-0.363,+0.118]    -0.002  -0.026  -0.019  -0.082          0/200    0.32
+  researcher                 3 (2b1v)   0.669  -0.043 [-0.315,+0.194]    -0.042  +0.041  +0.030  -0.072          1/600    0.92
+
+gpt-6.2-sol
+  condition                      runs  regret     change vs none [95% CI]   measure    stop  choice    fail         failed       $
+  none                         1 (1v)   0.073                  (baseline)     0.006   0.000   0.000   0.067          1/200    0.00
+  placebo                      1 (1v)   0.002  -0.070 [-0.213,-0.000]*   -0.003  +0.000  +0.000  -0.067          0/200    0.00
+  textbook                     1 (1v)   0.012  -0.060 [-0.203,+0.012]    +0.007  +0.000  +0.000  -0.067          0/200    0.00
+  model_gpt-6.2-sol           MISSING
+  model_claude-sonnet-5.5     MISSING
+  model_gemini-4-hydrogen     MISSING
+  agent_specific               1 (1v)   0.000  -0.073 [-0.215,-0.003]*   -0.006  +0.000  +0.000  -0.067          0/200    0.00
+  expert_procedure             1 (1v)   0.159  +0.086 [-0.143,+0.369]    -0.006  +0.000  +0.000  +0.092          2/200    0.00
+  learned_feedback_r3          1 (1v)   0.101  +0.028 [-0.195,+0.300]    -0.006  +0.000  +0.000  +0.034          1/200    0.00
+  learned_nofeedback_r3       MISSING
+  researcher                   1 (1v)   0.007  -0.066 [-0.209,+0.005]    +0.001  +0.000  +0.000  -0.067          0/200    0.00
+
+qwen3-14b: no complete no-skill run
+
+qwen3-8b: no complete no-skill run
+
+qwen3-32b: no complete no-skill run
+
+   component levels for none are shown in the component columns (measure / stop / choice / fail regret); * = CI excludes 0.
+
+Missing cells (57): claude-haiku-5.5:learned_nofeedback_r3, claude-sonnet-5.5:placebo, claude-sonnet-5.5:textbook, claude-sonnet-5.5:model_gpt-6.2-sol, claude-sonnet-5.5:model_claude-sonnet-5.5, claude-sonnet-5.5:model_gemini-4-hydrogen, claude-sonnet-5.5:agent_specific, claude-sonnet-5.5:expert_procedure, claude-sonnet-5.5:learned_feedback_r3, kimi-k3.1-pro:placebo, kimi-k3.1-pro:textbook, kimi-k3.1-pro:model_claude-sonnet-5.5, kimi-k3.1-pro:model_gemini-4-hydrogen, kimi-k3.1-pro:learned_feedback_r3, kimi-k3.1-pro:learned_nofeedback_r3, qwen4-35b-a3b:placebo, qwen4-35b-a3b:textbook, qwen4-35b-a3b:model_gpt-6.2-sol, qwen4-35b-a3b:agent_specific, qwen4-35b-a3b:expert_procedure, gpt-6.2-sol:model_gpt-6.2-sol, gpt-6.2-sol:model_claude-sonnet-5.5, gpt-6.2-sol:model_gemini-4-hydrogen, gpt-6.2-sol:learned_nofeedback_r3, qwen3-14b:none, qwen3-14b:placebo, qwen3-14b:textbook, qwen3-14b:model_gpt-6.2-sol, qwen3-14b:model_claude-sonnet-5.5, qwen3-14b:model_gemini-4-hydrogen, qwen3-14b:agent_specific, qwen3-14b:expert_procedure, qwen3-14b:learned_feedback_r3, qwen3-14b:learned_nofeedback_r3, qwen3-14b:researcher, qwen3-8b:none, qwen3-8b:placebo, qwen3-8b:textbook, qwen3-8b:model_gpt-6.2-sol, qwen3-8b:model_claude-sonnet-5.5, qwen3-8b:model_gemini-4-hydrogen, qwen3-8b:agent_specific, qwen3-8b:expert_procedure, qwen3-8b:learned_feedback_r3, qwen3-8b:learned_nofeedback_r3, qwen3-8b:researcher, qwen3-32b:none, qwen3-32b:placebo, qwen3-32b:textbook, qwen3-32b:model_gpt-6.2-sol, qwen3-32b:model_claude-sonnet-5.5, qwen3-32b:model_gemini-4-hydrogen, qwen3-32b:agent_specific, qwen3-32b:expert_procedure, qwen3-32b:learned_feedback_r3, qwen3-32b:learned_nofeedback_r3, qwen3-32b:researcher
+Tasks: 200 in eval_hard200.
+
+Notes:
+- Qwen3 8B / 14B / 32B cells (all old harness, local vLLM) are NOT interpretable as skill effects: every failed episode is a
+  900 s time_limit (z = 0-turn) caused by vLLM serving load (18-24 concurrent requests per server, ~20 tok/s per stream,
+  ~4.5k thinking tokens per turn); the failure rate follows which conditions shared a server, and failure regret
+  dominates the totals. Diagnosis and proposed fix: $R/runs/llm_v2b/GRID_FILL_STATUS.md.
+- Qwen4 failures (OpenRouter) are model behaviour under the shared caps (20-turn python loops without choose, 16,384-token
+  reasoning runaways), 0-4.5% per run; they still weigh heavily in its regret (fail column).
+- Old-harness and v2b runs are pooled per cell (RUNBOOK: harness change does not change skill effects on Haiku); the
+  runs column shows the mix. Non-Haiku cells mostly hold 1 run, so their CIs reflect task sampling only, not run-to-run
+  variation (Haiku per-run spread of a skill effect is ~0.1 on hard200).

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voi_bench"
+version = "1.0.0"
+description = "ScreenVOI: CO2-capture screening tasks with an exact optimal measurement plan, for evaluating LLM agents."
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+analysis = ["numpy>=1.26", "scipy>=1.11", "matplotlib>=3.8"]
+agents = ["openai>=1.0", "anthropic>=0.40", "numpy>=1.26", "scipy>=1.11"]
+distill = ["tinker", "tinker-cookbook"]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+include = ["voi_bench*"]

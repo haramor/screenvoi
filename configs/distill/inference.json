@@ -1,0 +1,18 @@
+{
+  "_comment": "Inference budget shared by EVERY arm of the Tinker distillation pilot (base/no skill, base/skill, distilled, control). Episode limits mirror the API-model runs (v2b: zero_shot, 16384 max tokens per reply, 20 replies, 900 s per episode, request timeout 600 s, 3 retries, python timeout 10 s, seed 0). Inkling-specific: thinking effort 0.5 (renderer setting; API models used reasoning effort 'medium'), temperature 1.0, top_p 1.0, 65536-token context window.",
+  "model": "thinkingmachines/Inkling-Small",
+  "effort": 0.5,
+  "temperature": 1.0,
+  "top_p": 1.0,
+  "context_window": 65536,
+  "prompt_variant": "zero_shot",
+  "seed": 0,
+  "time_limit": 900,
+  "max_tokens": 16384,
+  "max_turns": 20,
+  "request_timeout": 600,
+  "python_timeout": 10,
+  "retries": 3,
+  "retry_backoff": 1,
+  "prices_harness": null
+}

@@ -1,0 +1,28 @@
+{
+  "_comment": "On-policy self-distillation pilot. Student = LoRA on the base checkpoint (no skill in prompt). Teacher = frozen base checkpoint with teacher_skills in its system prompt ([] = matched no-skill control). Everything except name/teacher_skills is identical between the skill run and the control. Follow-on (Dec 9): same config run from scratch to 36 steps (the 12-step runs saved sampler weights only, so they cannot be continued). Free Tinker checkpoint storage holds few checkpoints (~8.4 GB each), so keep_best_only deletes every validation checkpoint except the current pick of the selection rule (results stay recorded). Seeds / placebo follow-on (Dec 9): same 36-step recipe; rollout_seed_from_seed makes training-rollout sampling use this run's seed (seed 0 unchanged).",
+  "run_dir": "logs/runs/tinker_distill/train",
+  "inference_config": "configs/distill/inference.json",
+  "train_tasks": "logs/runs/tinker_distill/data/train.jsonl.gz",
+  "val_tasks": "logs/runs/tinker_distill/data/val.jsonl.gz",
+  "lora_rank": 32,
+  "learning_rate": 0.0001,
+  "kl_coef": 1.0,
+  "steps": 36,
+  "batch": 32,
+  "val_every": 4,
+  "workers": 16,
+  "seed": 2,
+  "max_usd": 14.0,
+  "rates_usd_per_mtok": {
+    "prefill": 0.58,
+    "sample": 1.44,
+    "train": 1.73,
+    "_note": "Tinker list prices Dec 9 2026; prefill counted without cache discount (upper bound)"
+  },
+  "name": "opd_lfr3_s36_seed2",
+  "teacher_skills": [
+    "skills/blind/learned_feedback_r3/skill.md"
+  ],
+  "keep_best_only": true,
+  "rollout_seed_from_seed": true
+}

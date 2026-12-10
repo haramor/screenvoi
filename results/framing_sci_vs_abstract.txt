@@ -1,0 +1,12 @@
+# Scientific (model_disagreement, the hard200 default) vs abstract framing, v2b, Haiku 5.5, hard200, 3 reps each. B - A = abstract - scientific; DiD = skill effect abstract - skill effect scientific.
+# A (sci): logs/runs/llm_v2b/skills_blind,logs/runs/llm_v2b/skills_blind_rep2,logs/runs/llm_v2b/skills_blind_rep3
+# B (abs): logs/runs/llm_v2b/abstract,logs/runs/llm_v2b/abstract_rep2,logs/runs/llm_v2b/abstract_rep3
+# bootstrap: 2000 resamples of groups, seed 0; repeats pooled per task; tasks = those present in all four cells; regret in mmol/g units (normalized)
+
+== claude-haiku-5.5 / eval_hard200
+condition                reps A/B    n  sci regret  abs regret          abs - sci [95% CI]         effect sci [95% CI]         effect abs [95% CI]        DiD abs-sci [95% CI] rel sci rel abs
+none                          3/3  200       0.561       0.473      -0.088 [-0.195,+0.008]                                                                                                    
+expert_procedure              3/3  200       0.356       0.282      -0.075 [-0.204,+0.037]      -0.205 [-0.333,-0.058]      -0.191 [-0.263,-0.124]      +0.013 [-0.127,+0.145]    -37%    -40%
+learned_feedback_r3           3/3  200       0.221       0.236      +0.016 [-0.021,+0.048]      -0.340 [-0.459,-0.234]      -0.237 [-0.312,-0.170]      +0.104 [+0.001,+0.214]    -61%    -50%
+model_gpt-6.2-sol             3/3  200       0.261       0.293      +0.032 [-0.025,+0.088]      -0.300 [-0.419,-0.187]      -0.180 [-0.253,-0.109]      +0.120 [+0.004,+0.242]    -53%    -38%
+placebo                       3/3  200       0.477       0.385      -0.092 [-0.187,-0.005]      -0.084 [-0.202,+0.040]      -0.088 [-0.151,-0.032]      -0.004 [-0.140,+0.132]    -15%    -19%

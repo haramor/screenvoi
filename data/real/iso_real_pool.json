@@ -1,0 +1,719 @@
+{
+ "conditions": [
+  "150 mbar",
+  "1 bar"
+ ],
+ "grid": 0.05,
+ "units": "mmol/g",
+ "temperature_K": "293-303",
+ "materials": {
+  "Co-MOF-74": {
+   "sources": [
+    {
+     "type": "sim",
+     "method": "uff_ddec",
+     "label": "GCMC simulation with a generic force field (UFF) plus DDEC partial charges",
+     "ref": "this work: RASPA3 GCMC, UFF framework + TraPPE CO2, DDEC charges (CoRE 2014 DDEC for HKUST-1; PACMAN-predicted DDEC6 for the others)",
+     "raw": {
+      "150 mbar": 0.7118476,
+      "1 bar": 4.534274
+     },
+     "values": {
+      "150 mbar": 0.7,
+      "1 bar": 4.55
+     }
+    },
+    {
+     "type": "sim",
+     "method": "uff_nocharge",
+     "label": "GCMC simulation with a generic force field (UFF), framework charges neglected",
+     "ref": "this work: RASPA3 GCMC, UFF framework + TraPPE CO2, no framework charges",
+     "raw": {
+      "150 mbar": 0.1557716,
+      "1 bar": 1.099081
+     },
+     "values": {
+      "150 mbar": 0.15,
+      "1 bar": 1.1
+     }
+    },
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1021/acs.jpcc.5b03700",
+     "filename": "10.1021acs.jpcc.5b03700.Isotherm49",
+     "temperature_K": 298,
+     "raw": {
+      "150 mbar": 2.9281,
+      "1 bar": 7.7091
+     },
+     "values": {
+      "150 mbar": 2.95,
+      "1 bar": 7.7
+     },
+     "duplicates": [
+      "10.1021acs.jpcc.5b03700.Isotherm50"
+     ]
+    }
+   ],
+   "n_sim": 2,
+   "n_exp": 1
+  },
+  "HKUST-1": {
+   "sources": [
+    {
+     "type": "sim",
+     "method": "uff_ddec",
+     "label": "GCMC simulation with a generic force field (UFF) plus DDEC partial charges",
+     "ref": "this work: RASPA3 GCMC, UFF framework + TraPPE CO2, DDEC charges (CoRE 2014 DDEC for HKUST-1; PACMAN-predicted DDEC6 for the others)",
+     "raw": {
+      "150 mbar": 0.5987992,
+      "1 bar": 2.307348
+     },
+     "values": {
+      "150 mbar": 0.6,
+      "1 bar": 2.3
+     }
+    },
+    {
+     "type": "sim",
+     "method": "uff_nocharge",
+     "label": "GCMC simulation with a generic force field (UFF), framework charges neglected",
+     "ref": "this work: RASPA3 GCMC, UFF framework + TraPPE CO2, no framework charges",
+     "raw": {
+      "150 mbar": 0.5504548,
+      "1 bar": 1.762963
+     },
+     "values": {
+      "150 mbar": 0.55,
+      "1 bar": 1.75
+     }
+    },
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1002/adma.201403827",
+     "filename": "10.1002adma.201403827.Isotherm5",
+     "temperature_K": 295,
+     "raw": {
+      "150 mbar": 0.9736,
+      "1 bar": 4.1368
+     },
+     "values": {
+      "150 mbar": 0.95,
+      "1 bar": 4.15
+     },
+     "duplicates": [
+      "10.1002adma.201403827.Isotherm6"
+     ]
+    },
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1002/aic.15837",
+     "filename": "10.1002aic.15837.Isotherm7",
+     "temperature_K": 298,
+     "raw": {
+      "150 mbar": 0.9031,
+      "1 bar": 4.5651
+     },
+     "values": {
+      "150 mbar": 0.9,
+      "1 bar": 4.55
+     }
+    },
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1016/j.cej.2015.07.020",
+     "filename": "10.1016j.cej.2015.07.020.Isotherm1",
+     "temperature_K": 293,
+     "raw": {
+      "150 mbar": 0.9588,
+      "1 bar": 4.7689
+     },
+     "values": {
+      "150 mbar": 0.95,
+      "1 bar": 4.75
+     }
+    },
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1021/acs.langmuir.5b01171",
+     "filename": "10.1021acs.langmuir.5b01171.Isotherm1",
+     "temperature_K": 298,
+     "raw": {
+      "150 mbar": 0.7752,
+      "1 bar": 3.3366
+     },
+     "values": {
+      "150 mbar": 0.8,
+      "1 bar": 3.35
+     }
+    },
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1021/am404952z",
+     "filename": "10.1021am404952z.Isotherm23",
+     "temperature_K": 297,
+     "raw": {
+      "150 mbar": 0.7343,
+      "1 bar": 2.4033
+     },
+     "values": {
+      "150 mbar": 0.75,
+      "1 bar": 2.4
+     }
+    },
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1021/am404952z",
+     "filename": "10.1021am404952z.Isotherm24",
+     "temperature_K": 297,
+     "raw": {
+      "150 mbar": 0.7702,
+      "1 bar": 2.2657
+     },
+     "values": {
+      "150 mbar": 0.75,
+      "1 bar": 2.25
+     }
+    },
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1021/am404952z",
+     "filename": "10.1021am404952z.Isotherm25",
+     "temperature_K": 297,
+     "raw": {
+      "150 mbar": 0.8216,
+      "1 bar": 2.1893
+     },
+     "values": {
+      "150 mbar": 0.8,
+      "1 bar": 2.2
+     }
+    },
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1021/am404952z",
+     "filename": "10.1021am404952z.Isotherm26",
+     "temperature_K": 297,
+     "raw": {
+      "150 mbar": 0.843,
+      "1 bar": 2.4819
+     },
+     "values": {
+      "150 mbar": 0.85,
+      "1 bar": 2.5
+     }
+    },
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1080/15422119.2014.884507",
+     "filename": "10.108015422119.2014.884507.Isotherm1",
+     "temperature_K": 298,
+     "raw": {
+      "150 mbar": 0.7021,
+      "1 bar": 3.0965
+     },
+     "values": {
+      "150 mbar": 0.7,
+      "1 bar": 3.1
+     }
+    }
+   ],
+   "n_sim": 2,
+   "n_exp": 9
+  },
+  "Mg-MOF-74": {
+   "sources": [
+    {
+     "type": "sim",
+     "method": "uff_ddec",
+     "label": "GCMC simulation with a generic force field (UFF) plus DDEC partial charges",
+     "ref": "this work: RASPA3 GCMC, UFF framework + TraPPE CO2, DDEC charges (CoRE 2014 DDEC for HKUST-1; PACMAN-predicted DDEC6 for the others)",
+     "raw": {
+      "150 mbar": 2.538819,
+      "1 bar": 8.336921
+     },
+     "values": {
+      "150 mbar": 2.55,
+      "1 bar": 8.35
+     }
+    },
+    {
+     "type": "sim",
+     "method": "uff_nocharge",
+     "label": "GCMC simulation with a generic force field (UFF), framework charges neglected",
+     "ref": "this work: RASPA3 GCMC, UFF framework + TraPPE CO2, no framework charges",
+     "raw": {
+      "150 mbar": 0.2349917,
+      "1 bar": 1.679264
+     },
+     "values": {
+      "150 mbar": 0.25,
+      "1 bar": 1.7
+     }
+    },
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1021/acs.jpcc.7b08239",
+     "filename": "10.1021acs.jpcc.7b08239.Isotherm1",
+     "temperature_K": 298,
+     "raw": {
+      "150 mbar": 6.4597,
+      "1 bar": 8.3165
+     },
+     "values": {
+      "150 mbar": 6.45,
+      "1 bar": 8.3
+     }
+    },
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1039/c5dt03137k",
+     "filename": "10.1039c5dt03137k.Isotherm1",
+     "temperature_K": 298,
+     "raw": {
+      "150 mbar": 3.8933,
+      "1 bar": 7.041
+     },
+     "values": {
+      "150 mbar": 3.9,
+      "1 bar": 7.05
+     }
+    },
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1039/c5dt03137k",
+     "filename": "10.1039c5dt03137k.Isotherm10",
+     "temperature_K": 298,
+     "raw": {
+      "150 mbar": 3.7191,
+      "1 bar": 5.7084
+     },
+     "values": {
+      "150 mbar": 3.7,
+      "1 bar": 5.7
+     }
+    },
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1039/c5dt03137k",
+     "filename": "10.1039c5dt03137k.Isotherm17",
+     "temperature_K": 298,
+     "raw": {
+      "150 mbar": 0.9405,
+      "1 bar": 5.6593
+     },
+     "values": {
+      "150 mbar": 0.95,
+      "1 bar": 5.65
+     }
+    },
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1039/c5dt03137k",
+     "filename": "10.1039c5dt03137k.Isotherm9",
+     "temperature_K": 298,
+     "raw": {
+      "150 mbar": 3.8219,
+      "1 bar": 5.8451
+     },
+     "values": {
+      "150 mbar": 3.8,
+      "1 bar": 5.85
+     }
+    }
+   ],
+   "n_sim": 2,
+   "n_exp": 5
+  },
+  "Ni-MOF-74": {
+   "sources": [
+    {
+     "type": "sim",
+     "method": "uff_ddec",
+     "label": "GCMC simulation with a generic force field (UFF) plus DDEC partial charges",
+     "ref": "this work: RASPA3 GCMC, UFF framework + TraPPE CO2, DDEC charges (CoRE 2014 DDEC for HKUST-1; PACMAN-predicted DDEC6 for the others)",
+     "raw": {
+      "150 mbar": 0.4105448,
+      "1 bar": 2.950904
+     },
+     "values": {
+      "150 mbar": 0.4,
+      "1 bar": 2.95
+     }
+    },
+    {
+     "type": "sim",
+     "method": "uff_nocharge",
+     "label": "GCMC simulation with a generic force field (UFF), framework charges neglected",
+     "ref": "this work: RASPA3 GCMC, UFF framework + TraPPE CO2, no framework charges",
+     "raw": {
+      "150 mbar": 0.1731396,
+      "1 bar": 1.21913
+     },
+     "values": {
+      "150 mbar": 0.15,
+      "1 bar": 1.2
+     }
+    },
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1021/acs.jpcc.5b03700",
+     "filename": "10.1021acs.jpcc.5b03700.Isotherm47",
+     "temperature_K": 298,
+     "raw": {
+      "150 mbar": 4.1884,
+      "1 bar": 7.6653
+     },
+     "values": {
+      "150 mbar": 4.2,
+      "1 bar": 7.65
+     },
+     "duplicates": [
+      "10.1021acs.jpcc.5b03700.Isotherm48"
+     ]
+    },
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1080/15422119.2014.884507",
+     "filename": "10.108015422119.2014.884507.Isotherm5",
+     "temperature_K": 298,
+     "raw": {
+      "150 mbar": 3.8677,
+      "1 bar": 6.4754
+     },
+     "values": {
+      "150 mbar": 3.85,
+      "1 bar": 6.5
+     }
+    }
+   ],
+   "n_sim": 2,
+   "n_exp": 2
+  },
+  "SIFSIX-3-Ni": {
+   "sources": [
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1039/c5cc04487a",
+     "filename": "10.1039c5cc04487a.Isotherm2",
+     "temperature_K": 298,
+     "raw": {
+      "150 mbar": 2.3438,
+      "1 bar": 2.4098
+     },
+     "values": {
+      "150 mbar": 2.35,
+      "1 bar": 2.4
+     },
+     "duplicates": [
+      "10.1039c5cc04487a.Isotherm8"
+     ]
+    },
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1039/c5cc04487a",
+     "filename": "10.1039c5cc04487a.Isotherm7",
+     "temperature_K": 298,
+     "raw": {
+      "150 mbar": 2.4422,
+      "1 bar": 2.5054
+     },
+     "values": {
+      "150 mbar": 2.45,
+      "1 bar": 2.5
+     }
+    },
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1039/c5cc04487a",
+     "filename": "10.1039c5cc04487a.Isotherm9",
+     "temperature_K": 298,
+     "raw": {
+      "150 mbar": 0.5192,
+      "1 bar": 0.7418
+     },
+     "values": {
+      "150 mbar": 0.5,
+      "1 bar": 0.75
+     }
+    }
+   ],
+   "n_sim": 0,
+   "n_exp": 3
+  },
+  "UiO-66": {
+   "sources": [
+    {
+     "type": "sim",
+     "method": "uff_ddec",
+     "label": "GCMC simulation with a generic force field (UFF) plus DDEC partial charges",
+     "ref": "this work: RASPA3 GCMC, UFF framework + TraPPE CO2, DDEC charges (CoRE 2014 DDEC for HKUST-1; PACMAN-predicted DDEC6 for the others)",
+     "raw": {
+      "150 mbar": 0.995662,
+      "1 bar": 3.081637
+     },
+     "values": {
+      "150 mbar": 1.0,
+      "1 bar": 3.1
+     }
+    },
+    {
+     "type": "sim",
+     "method": "uff_nocharge",
+     "label": "GCMC simulation with a generic force field (UFF), framework charges neglected",
+     "ref": "this work: RASPA3 GCMC, UFF framework + TraPPE CO2, no framework charges",
+     "raw": {
+      "150 mbar": 0.4934456,
+      "1 bar": 2.093877
+     },
+     "values": {
+      "150 mbar": 0.5,
+      "1 bar": 2.1
+     }
+    },
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1016/j.jiec.2014.12.021",
+     "filename": "10.1016j.jiec.2014.12.021.Isotherm8",
+     "temperature_K": 298,
+     "raw": {
+      "150 mbar": 0.4175,
+      "1 bar": 2.1956
+     },
+     "values": {
+      "150 mbar": 0.4,
+      "1 bar": 2.2
+     }
+    },
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1039/c5ta05997f",
+     "filename": "10.1039c5ta05997f.Isotherm1",
+     "temperature_K": 298,
+     "raw": {
+      "150 mbar": 0.4404,
+      "1 bar": 2.0407
+     },
+     "values": {
+      "150 mbar": 0.45,
+      "1 bar": 2.05
+     }
+    }
+   ],
+   "n_sim": 2,
+   "n_exp": 2
+  },
+  "Zeolite 13X": {
+   "sources": [
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1007/s10450-018-00004-2",
+     "filename": "10.1007s10450-018-00004-2.Isotherm13",
+     "temperature_K": 298,
+     "raw": {
+      "150 mbar": 4.1591,
+      "1 bar": 5.4773
+     },
+     "values": {
+      "150 mbar": 4.15,
+      "1 bar": 5.5
+     }
+    },
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1007/s10450-020-00296-3",
+     "filename": "10.1007s10450020002963.Isotherm3",
+     "temperature_K": 298,
+     "raw": {
+      "150 mbar": 4.187,
+      "1 bar": 5.0198
+     },
+     "values": {
+      "150 mbar": 4.2,
+      "1 bar": 5.0
+     }
+    },
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1016/0950-4214(94)80005-7",
+     "filename": "10.10160950421494800057.Isotherm27",
+     "temperature_K": 293,
+     "raw": {
+      "150 mbar": 2.6434,
+      "1 bar": 3.7756
+     },
+     "values": {
+      "150 mbar": 2.65,
+      "1 bar": 3.8
+     },
+     "duplicates": [
+      "10.10160950421494800057.Isotherm29",
+      "10.10160950421494800057.Isotherm36",
+      "10.1021je00002a020.Isotherm37",
+      "10.1021je00002a020.Isotherm40",
+      "10.1021je00002a020.Isotherm41"
+     ]
+    },
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1016/j.micromeso.2015.05.044",
+     "filename": "10.1016j.micromeso.2015.05.044.Isotherm12",
+     "temperature_K": 298,
+     "raw": {
+      "150 mbar": 4.1162,
+      "1 bar": 5.3753
+     },
+     "values": {
+      "150 mbar": 4.1,
+      "1 bar": 5.4
+     }
+    },
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1016/j.micromeso.2018.12.002",
+     "filename": "10.1016j.micromeso.2018.12.002.Isotherm16",
+     "temperature_K": 298,
+     "raw": {
+      "150 mbar": 3.5907,
+      "1 bar": 5.2069
+     },
+     "values": {
+      "150 mbar": 3.6,
+      "1 bar": 5.2
+     },
+     "duplicates": [
+      "10.1016j.micromeso.2018.12.002.Isotherm9"
+     ]
+    },
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1016/j.supflu.2016.01.008",
+     "filename": "10.1016j.supflu.2016.01.008.Isotherm4",
+     "temperature_K": 303,
+     "raw": {
+      "150 mbar": 2.5462,
+      "1 bar": 3.95
+     },
+     "values": {
+      "150 mbar": 2.55,
+      "1 bar": 3.95
+     }
+    },
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1021/je00028a029",
+     "filename": "10.1021je00028a029.Isotherm15",
+     "temperature_K": 298,
+     "raw": {
+      "150 mbar": 2.6509,
+      "1 bar": 3.8722
+     },
+     "values": {
+      "150 mbar": 2.65,
+      "1 bar": 3.85
+     }
+    }
+   ],
+   "n_sim": 0,
+   "n_exp": 7
+  },
+  "Zn-MOF-74": {
+   "sources": [
+    {
+     "type": "sim",
+     "method": "uff_ddec",
+     "label": "GCMC simulation with a generic force field (UFF) plus DDEC partial charges",
+     "ref": "this work: RASPA3 GCMC, UFF framework + TraPPE CO2, DDEC charges (CoRE 2014 DDEC for HKUST-1; PACMAN-predicted DDEC6 for the others)",
+     "raw": {
+      "150 mbar": 0.6248221,
+      "1 bar": 3.842466
+     },
+     "values": {
+      "150 mbar": 0.6,
+      "1 bar": 3.85
+     }
+    },
+    {
+     "type": "sim",
+     "method": "uff_nocharge",
+     "label": "GCMC simulation with a generic force field (UFF), framework charges neglected",
+     "ref": "this work: RASPA3 GCMC, UFF framework + TraPPE CO2, no framework charges",
+     "raw": {
+      "150 mbar": 0.1765312,
+      "1 bar": 1.253161
+     },
+     "values": {
+      "150 mbar": 0.2,
+      "1 bar": 1.25
+     }
+    }
+   ],
+   "n_sim": 2,
+   "n_exp": 0
+  },
+  "mmen-Mg2(dobpdc)": {
+   "sources": [
+    {
+     "type": "exp",
+     "label": "published experimental isotherm",
+     "ref": "10.1021/acs.iecr.6b03887",
+     "filename": "10.1021acs.iecr.6b03887.Isotherm3",
+     "temperature_K": 298,
+     "raw": {
+      "150 mbar": 3.5711,
+      "1 bar": 4.1183
+     },
+     "values": {
+      "150 mbar": 3.55,
+      "1 bar": 4.1
+     },
+     "duplicates": [
+      "10.1021acs.iecr.6b03887.Isotherm8"
+     ]
+    }
+   ],
+   "n_sim": 0,
+   "n_exp": 1
+  }
+ },
+ "excluded": [
+  {
+   "material": "SIFSIX-3-Ni",
+   "source": "10.1039c5cc04487a.Isotherm10",
+   "reason": "gross outlier: 1 bar uptake 0.0534 < 0.1 x median 2.41"
+  }
+ ],
+ "provenance": {
+  "experiment": "NIST/ARPA-E Database of Novel and Emerging Adsorbent Materials (NIST SRD 205), https://adsorption.nist.gov",
+  "simulation": "data/real/gcmc_classical.json"
+ }
+}

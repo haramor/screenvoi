@@ -1,0 +1,102 @@
+# Form vs content 2x2 (Haiku 5.5, v2b harness, eval_hard200): does a skill help because of WHAT it says or HOW it says it?
+# Supersedes form_vs_content_v2b_haiku_1209_1725.txt (same runs; that file pooled researcher reps 1, 3, 4 only, because
+# Sarah's rep 2 landed on main minutes later). Here researcher pools ALL 4 reps.
+# Content {researcher (distilled from 10 student researchers' answers), agent_specific (handwritten)} x form {as written, rewritten}.
+#   researcher as written = stated principles; form_researcher_steps = the same advice as explicit steps (no new advice;
+#     no expected-value / expected-uptake / weighted-average computation, which the researcher skill does not state).
+#   agent_specific as written = explicit steps; form_agent_specific_principles = the same content as principles only
+#     (no ordered actions, no instruction to use the Python tool; definitions kept).
+# Rewrites: analysis/form_rewrite.py; writer anthropic/claude-sonnet-5.5 (effort medium), fidelity checker openai/gpt-6.2-sol
+#   (effort medium); prompts skills/form_<name>.md.prompt.txt; checks + attempt history + hand fixes skills/form_<name>.fidelity.txt.
+#   researcher_steps: 3 writes (each check ISSUES, minor), then minimal hand fixes (7 phrases, diffs recorded), final check PASS.
+#   agent_specific_principles: 2 writes (ISSUES), then minimal hand fixes (4 phrases, diffs recorded), final check PASS.
+# Skill files (blinded copies are what the harness read; byte-identical to skills/form_<name>.md; repo commit 2671638):
+#   7c0173810e7f2be838bc726de284e841658d39201d9e82dae396bffdef697ae2  skills/blind/form_researcher_steps/skill.md (604 words; source researcher 558, +8.2%)
+#   2031877b6e354120c8f30a099b02717283c46aaf203a9c0e8fb860537865da7c  skills/blind/form_agent_specific_principles/skill.md (560 words; source agent_specific 495, +13.1%)
+#   09711071002986343c94222d67dd88b87d3c530c7103725d18563e26b8a6c682  skills/blind/researcher/skill.md (as written)
+#   (sha256 in every run manifest checked against these.)
+# Runs (new cells): logs/runs/llm_v2b/form{,_rep2,_rep3}/claude-haiku-5.5/<cond>/eval_hard200.jsonl, via logs/runs/llm_v2b/form_fill.sh
+#   (= ablation_fill.sh with the FIRST key ~/.openrouter_key): slurm/or_skill_conds.sbatch -> openrouter_run.sbatch, code
+#   the v2b harness copy (87df716), venv-v2, seed 0 (reps differ only by output root), anthropic/claude-haiku-5.5, effort medium,
+#   16384 tok, 900 s, 20 turns, prices 0.1/0.5, cap 1.2; dispatch only: 3 workers, --requests-per-minute 60. Manifests vs grid
+#   skills_blind/agent_specific differ only in skill, out, run id, max_workers, requests_per_minute.
+#   Command per cell: cd repo; sbatch -J frm-<rep>-<cond> -o logs/%x-%j.out $RR/form_fill.sh <form|form_rep2|form_rep3> <cond>
+# Jobs: rep1 32439539 (steps), 32439540 (principles); rep2 32439825, 32439826; rep3 32439828, 32439831 (JOBS.txt).
+# Completion: 6 cells x 200/200 completed, each at the first attempt; 0 api errors, 0 429, 0 cost_budget, 0 zero-turn,
+#   0 time_limit; python-error episodes 0-0.5%; recovered environment_error (budget) records 4-15 per cell (as in other v2b runs).
+# Spend (sum of usage.cost incl. side files; none): runs $2.62, rewrite + fidelity calls $0.226 (14 calls) -> $2.85 of the $4 cap.
+#   form/form_agent_specific_principles     done 200 side   0 $0.467 {'completed': 200}
+#   form/form_researcher_steps              done 200 side   0 $0.409 {'completed': 200}
+#   form_rep2/form_agent_specific_principles     done 200 side   0 $0.459 {'completed': 200}
+#   form_rep2/form_researcher_steps              done 200 side   0 $0.409 {'completed': 200}
+#   form_rep3/form_agent_specific_principles     done 200 side   0 $0.459 {'completed': 200}
+#   form_rep3/form_researcher_steps              done 200 side   0 $0.416 {'completed': 200}
+#   First key usage 307.548 (16:4x, before the rewrite calls) -> 323.934 (17:23, +16.39). From 17:05 the key was also used by
+#   another agent (researcher model sweep, 10 cells incl. Sonnet), and the usage endpoint lags by minutes, so the key delta
+#   cannot be attributed; my recorded spend ($2.85) is well inside it and every one of my episodes has usage.cost recorded.
+# Comparison cells (existing): none / placebo / agent_specific: v2b grid roots skills_blind{,_rep2,_rep3} (3 reps each).
+#   researcher: 4 reps = rep1 (Sarah's bundle analysis/results/researcher_20261208), rep2 (Sarah's bundle
+#   analysis/results/researcher_20261209_rep2, A1 Haiku hard200 200/200 completed, skill sha256 09711071, seed 0; both loaded
+#   as in researcher_vs_none.py), rep3 (logs/runs/llm_v2b/researcher_rep3), rep4 (researcher_rep4). Rep regrets
+#   0.424 / 0.540 / 0.584 / 0.488. Check: with reps 1, 3, 4 only, researcher - none = -0.062 [-0.163,+0.036], equal to the
+#   committed INTERIM reps 1+3+4 table; with all 4 it is -0.052 [-0.150,+0.043].
+# Analysis: cd the v2b harness copy; python analysis/form_table.py --runs logs/runs/llm_v2b
+#   (defaults --researcher-reps rep3 rep4 --form-roots form form_rep2 form_rep3 --extra-bundles analysis/results/researcher_20261209_rep2). Reps pooled per task; paired bootstrap,
+#   2000 resamples of linked groups (hard200: one task per group), seed 0, same resamples for every row; 95% percentile CIs.
+#
+# Summary: content, not form. The handwritten skill keeps almost all of its effect as principles (-0.249 vs none; as written
+#   -0.271; principles - as written +0.021 [-0.031,+0.082]), still clearly better than placebo (-0.165 [-0.255,-0.083]).
+#   The researcher advice as explicit steps does no better than as written (-0.059 vs none; as written -0.052; steps - as
+#   written -0.008 [-0.094,+0.085]) and no better than placebo (+0.025). 2x2 interaction (descriptive): steps - principles is
+#   -0.021 within agent_specific and -0.008 within researcher; DiD -0.014 [-0.134,+0.095]. The content effect (agent_specific
+#   vs researcher, ~0.19-0.22 in either form) dwarfs the form effect (~0.01-0.02 in either content).
+#   Caveat: the single-section ablation contrast (steps sections work, principle sections do not) is therefore better read as
+#   which content those sections carry (e.g. the expected-uptake definition and value-of-measurement criterion) than as form.
+
+# claude-haiku-5.5 / eval_hard200: 200 tasks, 200 groups; bootstrap 2000 resamples of groups, seed 0; reps pooled per task
+
+== conditions: normalized regret (pooled), per rep, failed episodes, regret shares meas/stop/choice/fail
+none                             0.561  reps (3: skills_blind, skills_blind_rep2, skills_blind_rep3) 0.585 / 0.484 / 0.613  failed 0  shares 0.153/0.106/0.302/0.000
+placebo                          0.477  reps (3: skills_blind, skills_blind_rep2, skills_blind_rep3) 0.499 / 0.485 / 0.446  failed 0  shares 0.160/0.115/0.202/0.000
+researcher                       0.509  reps (4: rep1 (Sarah bundle), researcher_20261209_rep2 (Sarah bundle), researcher_rep3, researcher_rep4) 0.424 / 0.540 / 0.584 / 0.488  failed 0  shares 0.178/0.091/0.240/0.000
+form_researcher_steps            0.501  reps (3: form, form_rep2, form_rep3) 0.520 / 0.492 / 0.492  failed 0  shares 0.160/0.105/0.236/0.000
+agent_specific                   0.290  reps (3: skills_blind, skills_blind_rep2, skills_blind_rep3) 0.265 / 0.319 / 0.287  failed 0  shares 0.162/0.071/0.057/0.000
+form_agent_specific_principles   0.312  reps (3: form, form_rep2, form_rep3) 0.277 / 0.258 / 0.400  failed 0  shares 0.161/0.065/0.086/0.000
+
+== paired differences in normalized regret (negative = new/first cell better) [95% CI], with components
+-- form_researcher_steps
+form_researcher_steps - none                             -0.059 [-0.183,+0.064]  meas +0.007 [-0.011,+0.028]  stop -0.001 [-0.018,+0.017]  choice -0.066 [-0.183,+0.053]
+form_researcher_steps - placebo                          +0.025 [-0.082,+0.124]  meas +0.001 [-0.021,+0.023]  stop -0.010 [-0.035,+0.015]  choice +0.034 [-0.066,+0.128]
+form_researcher_steps - researcher (as written)          -0.008 [-0.094,+0.085]  meas -0.018 [-0.033,-0.003]  stop +0.014 [-0.003,+0.033]  choice -0.004 [-0.089,+0.085]
+-- form_agent_specific_principles
+form_agent_specific_principles - none                    -0.249 [-0.364,-0.134]  meas +0.008 [-0.011,+0.027]  stop -0.041 [-0.061,-0.021]  choice -0.217 [-0.330,-0.107]
+form_agent_specific_principles - placebo                 -0.165 [-0.255,-0.083]  meas +0.002 [-0.020,+0.023]  stop -0.050 [-0.076,-0.026]  choice -0.116 [-0.200,-0.042]
+form_agent_specific_principles - agent_specific (as written)     +0.021 [-0.031,+0.082]  meas -0.000 [-0.013,+0.013]  stop -0.006 [-0.021,+0.007]  choice +0.028 [-0.025,+0.087]
+-- as-written cells and placebo (reference)
+researcher - none                                        -0.052 [-0.150,+0.043]  meas +0.025 [+0.007,+0.044]  stop -0.015 [-0.031,-0.000]  choice -0.062 [-0.154,+0.030]
+agent_specific - none                                    -0.271 [-0.385,-0.169]  meas +0.009 [-0.012,+0.028]  stop -0.034 [-0.054,-0.015]  choice -0.245 [-0.359,-0.147]
+placebo - none                                           -0.084 [-0.202,+0.040]  meas +0.007 [-0.010,+0.025]  stop +0.009 [-0.012,+0.032]  choice -0.100 [-0.215,+0.019]
+researcher - placebo                                     +0.032 [-0.072,+0.138]  meas +0.018 [-0.003,+0.038]  stop -0.025 [-0.047,-0.002]  choice +0.039 [-0.061,+0.144]
+agent_specific - placebo                                 -0.186 [-0.285,-0.103]  meas +0.002 [-0.021,+0.023]  stop -0.044 [-0.071,-0.020]  choice -0.144 [-0.236,-0.067]
+
+== 2x2 interaction (descriptive; same resamples)
+agent_specific: steps - principles (as written - form)     -0.021 [-0.082,+0.031]  meas +0.000 [-0.013,+0.013]  stop +0.006 [-0.007,+0.021]  choice -0.028 [-0.087,+0.025]
+researcher: steps - as written (form - as written)       -0.008 [-0.094,+0.085]  meas -0.018 [-0.033,-0.003]  stop +0.014 [-0.003,+0.033]  choice -0.004 [-0.089,+0.085]
+DiD = (agent_specific steps-principles) - (researcher steps-as written) -0.014 [-0.134,+0.095]
+Cell means (rows content, columns form): agent_specific: steps 0.290, principles 0.312; researcher: steps 0.501, principles (as written) 0.509
+
+== new cells, each rep vs none (pooled)
+form_researcher_steps            form       regret 0.520  vs none -0.041 [-0.196,+0.129]
+form_researcher_steps            form_rep2  regret 0.492  vs none -0.068 [-0.231,+0.103]
+form_researcher_steps            form_rep3  regret 0.492  vs none -0.069 [-0.230,+0.112]
+form_agent_specific_principles   form       regret 0.277  vs none -0.284 [-0.403,-0.156]
+form_agent_specific_principles   form_rep2  regret 0.258  vs none -0.303 [-0.429,-0.180]
+form_agent_specific_principles   form_rep3  regret 0.400  vs none -0.161 [-0.302,-0.002]
+
+== difference vs none by hard_kind (normalized within the subset)
+condition                            linked_choice (n=37)      linked_first (n=63)    lookahead_firs (n=84)    lookahead_stop (n=16)
+researcher                         -0.128 [-0.359,+0.117]   -0.071 [-0.298,+0.138]   +0.013 [-0.030,+0.059]   -0.057 [-0.151,+0.000]
+form_researcher_steps              -0.123 [-0.430,+0.217]   -0.149 [-0.400,+0.094]   +0.056 [-0.031,+0.169]   +0.000 [+0.000,+0.000]
+agent_specific                     -0.384 [-0.636,-0.164]   -0.498 [-0.741,-0.278]   -0.021 [-0.102,+0.073]   -0.030 [-0.113,+0.016]
+form_agent_specific_principles     -0.348 [-0.611,-0.099]   -0.409 [-0.678,-0.159]   -0.056 [-0.117,+0.000]   -0.117 [-0.248,-0.018]
+placebo                            -0.238 [-0.487,-0.041]   -0.119 [-0.423,+0.178]   +0.036 [-0.010,+0.082]   -0.044 [-0.111,+0.011]

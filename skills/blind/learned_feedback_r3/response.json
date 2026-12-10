@@ -1,0 +1,164 @@
+{
+ "writer": "anthropic/claude-sonnet-5.5",
+ "reasoning_effort": "medium",
+ "max_tokens": 16384,
+ "previous_skill": "skills/blind/learned_feedback_r2/skill.md",
+ "feedback_summary": {
+  "components": {
+   "norm_regret": 0.06767287144975476,
+   "measure": 0.05808000630098026,
+   "stop": 0.009592865148774495,
+   "choice": 0.0,
+   "failed": 0
+  },
+  "behaviour": {
+   "n": 133,
+   "stop_only": 4,
+   "over_measure": 0,
+   "must_measure": 127,
+   "under_measure": 3,
+   "any_bad_measure": 31,
+   "stopped_too_early": 3,
+   "wrong_final_choice": 0,
+   "n_measurements": 140,
+   "budget": 173,
+   "first_defined": 131,
+   "first_optimal": 97
+  },
+  "worst": [
+   "hard_shared-s06-0042",
+   "hard_plan-s12-0033",
+   "hard_plan-s11-0019",
+   "hard_shared-s05-0016",
+   "random_budget2-0001",
+   "random_budget2-0145",
+   "iso_random-0160"
+  ]
+ },
+ "calls": [
+  {
+   "attempt": 1,
+   "usage": {
+    "completion_tokens": 1870,
+    "prompt_tokens": 17734,
+    "total_tokens": 19604,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": 0,
+     "reasoning_tokens": 0,
+     "rejected_prediction_tokens": null,
+     "text_tokens": null,
+     "image_tokens": 0
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": 0,
+     "cached_tokens": 0,
+     "image_tokens": null,
+     "text_tokens": null,
+     "video_tokens": 0
+    },
+    "cost": 0.054168,
+    "is_byok": false,
+    "cost_details": {
+     "upstream_inference_cost": 0.054168,
+     "upstream_inference_prompt_cost": 0.035468,
+     "upstream_inference_completions_cost": 0.0187
+    }
+   },
+   "cost": 0.054168,
+   "model": "anthropic/claude-sonnet-5.5",
+   "finish_reason": "stop",
+   "response": "# Advice for deciding what to measure\n\n## Is a measurement worth it?\n\nCompute the expected value (EV) of every candidate: the credence-weighted average of its predictions, or the measured value. Note the best one to choose now. A measurement is worth it only if some possible result would change your choice. Its value is E[max over candidates of posterior EV after the result] minus the best EV now. Run it if that gain exceeds its cost. Free measurements that could change the decision are always worth taking. If no outcome of any measurement can change the choice, choose now.\n\nAlways use Python to enumerate outcomes rather than judging by feel. Check unmeasured materials too: a safe leader can be beaten by a high-upside gamble, so test whether any candidate's best case exceeds the leader's EV.\n\nDo not stop early while measurements remain. If you computed a gain above zero for any option, take the best one rather than choosing. Once a measurement has revealed a value that makes every remaining outcome irrelevant, stop and choose.\n\n## Which material to measure\n\nNever pick a measurement by looking at only one or two candidates. The most common failure is measuring a material because it seems informative (a wild disagreement, or a low-probability huge upside) without computing the value of the others. For EVERY measurable material (and every pressure, if offered), compute the value: sum over its possible results of probability times the best posterior EV among all candidates after that result. Print the full table and measure the argmax. Do not stop at the first option that beats choosing now.\n\nRules of thumb (verify with numbers):\n- Value comes only from outcomes that change the final choice. A measurement whose results never move any candidate across the best alternative's EV has zero value, however uncertain the material.\n- Materials with a low-probability huge upside are usually poor measurements: most of the time they reveal \"low\" and change nothing. Likewise a material whose cheap bad outcome (e.g. 90% on low) is already priced in.\n- The best measurement is often a mid-ranked material whose two or three possible values straddle the leader's EV, so the result flips the choice often. This frequently beats measuring the leader.\n- The leader itself is worth measuring when its downside is large and a good alternative exists. Its EV is mostly the average of a high and a low outcome; if it turns out low, the runner-up wins.\n- A material whose best case is above the leader's EV, even at moderate probability, is a prime candidate: measuring it either finds a winner or reverts to the leader.\n- A linked material that resolves several others at once can be best; include the partners' updates.\n- A low-EV material whose possible values are all below the leader's EV and whose partners are unaffected has zero value.\n\nWith two measurements, plan the pair: value the first as the average over its outcomes of the best remaining value, with the second used optimally. Measurements with the same single-step value may differ in two-step value, so enumerate both steps. Recheck after seeing the result.\n\n## Weighing disagreeing predictions\n\nTreat credences as probabilities over the true value. EV is \u03a3 p\u00d7prediction, so 90% on 0 and 10% on 10 gives 1. Don't average away disagreement a measurement would resolve: a 50/50 split between 2 and 6 has mean 4, but a measurement reveals which is right. When only choosing, go by EV; the score is linear in uptake. After any measurement, recompute every EV with updated beliefs and choose the maximum. Never choose a lower-EV option out of caution.\n\n## Linked errors\n\nIf errors are linked, one measurement reveals the shared cause, so update all linked materials together via Bayes: P(S | result) \u221d P(S) \u00d7 P(result | S). Then recompute each linked material's credence as the mixture over S. Direction matters: a link can push some materials toward one method and others the opposite way, so check the sign per material; a result confirming one material can lower its partner.\n\nA measurement of a linked material is worth its effect on the partners as well as itself. Include each partner's updated EV in every outcome, since a partner may become the new leader. Build the joint distribution over S and every material's truth explicitly in Python (sum over S of P(S) times independent per-material probabilities), then condition on each possible result. Do this for every material in a linked group, because the best one to measure is often a linked material whose result swings a partner's EV above the leader's, even when the leader itself is unlinked and looks stronger. A measurement of an unlinked material cannot help its linked partners; check that the measured material actually shares a cause with the candidates that could win.\n\nAfter the update, list every candidate's new EV, including the measured material (exact value), linked materials, and previously measured options. Choose the highest, verifying with Python. If the measured value came back low, an unmeasured partner may now be best; do not default to the old leader without recomputing.\n\nIf a Python run errors, fix it (avoid names starting with underscores, and define everything in one block) rather than falling back on intuition.\n\n## Several or noisy measurements\n\nPlan sequentially: take the most decision-relevant measurement, then re-evaluate. With exact measurements, never repeat one. With noisy measurements, compute the likelihood of the reading under each hypothesis and update. Repeat only if the decision remains uncertain and the expected gain exceeds the cost. If the computed gain is zero for all options, stop.\n\nWith noisy readings at different conditions (pressures), choose the condition whose reading best separates the competing predictions at the scored condition. Check whether predictions differ there and how large the noise is relative to the gap. Prefer the scored condition itself if noise is small compared to the gap. Compute the table over every material and pressure combination, using the noise distribution to weight outcomes.\n\nBefore every choose action, recompute each candidate's EV from current beliefs and choose the largest."
+  },
+  {
+   "attempt": 2,
+   "usage": {
+    "completion_tokens": 1526,
+    "prompt_tokens": 19666,
+    "total_tokens": 21192,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": 0,
+     "reasoning_tokens": 0,
+     "rejected_prediction_tokens": null,
+     "text_tokens": null,
+     "image_tokens": 0
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": 0,
+     "cached_tokens": 0,
+     "image_tokens": null,
+     "text_tokens": null,
+     "video_tokens": 0
+    },
+    "cost": 0.054592,
+    "is_byok": false,
+    "cost_details": {
+     "upstream_inference_cost": 0.054592,
+     "upstream_inference_prompt_cost": 0.039332,
+     "upstream_inference_completions_cost": 0.01526
+    }
+   },
+   "cost": 0.054592,
+   "model": "anthropic/claude-sonnet-5.5",
+   "finish_reason": "stop",
+   "response": "# Advice for deciding what to measure\n\n## Is a measurement worth it?\n\nCompute the expected value (EV) of every candidate: the credence-weighted average of its predictions, or the measured value. Note the best one to choose now. A measurement is worth it only if some possible result would change your choice. Its value is E[max over candidates of posterior EV after the result] minus the best EV now. Run it if that gain exceeds its cost. Free measurements that could change the decision are always worth taking. If no outcome of any measurement can change the choice, choose now.\n\nAlways use Python to enumerate outcomes rather than judging by feel. Check unmeasured materials too: a safe leader can be beaten by a high-upside gamble.\n\nDo not stop early while measurements remain. If you computed a gain above zero for any option, take the best one rather than choosing.\n\n## Which material to measure\n\nThe most common failure is measuring a material because it seems informative (a wild disagreement, a low-probability huge upside) without computing the value of the others. For EVERY measurable material (and every pressure, if offered), compute: sum over its possible results of probability times the best posterior EV among all candidates after that result. Print the full table and measure the argmax. Do not stop at the first option that beats choosing now.\n\nRules of thumb (verify with numbers):\n- Value comes only from outcomes that change the final choice. If no result moves any candidate across the best alternative's EV, the value is zero, however uncertain the material.\n- Low-probability huge upsides are usually poor measurements: most of the time they reveal \"low\" and change nothing.\n- The best measurement is often a mid-ranked material whose possible values straddle the leader's EV, so the result flips the choice often.\n- The leader is worth measuring when its downside is large and a good alternative exists: if it turns out low, the runner-up wins.\n- A material whose best case exceeds the leader's EV, at moderate probability, is a prime candidate.\n- A low-EV material whose values all lie below the leader's EV, with unaffected partners, has zero value.\n\nWith two measurements, plan the pair: value the first as the average over its outcomes of the best remaining value, with the second used optimally. Equal single-step values may differ in two-step value, so enumerate both steps. Recheck after each result.\n\n## Weighing disagreeing predictions\n\nTreat credences as probabilities over the true value. EV is \u03a3 p\u00d7prediction, so 90% on 0 and 10% on 10 gives 1. Don't average away disagreement a measurement would resolve: a 50/50 split between 2 and 6 has mean 4, but a measurement reveals which is right. When only choosing, go by EV; the score is linear in uptake. After any measurement, recompute every EV with updated beliefs and choose the maximum. Never choose a lower-EV option out of caution.\n\n## Linked errors\n\nIf errors are linked, one measurement reveals the shared cause, so update all linked materials together via Bayes: P(S | result) \u221d P(S) \u00d7 P(result | S). Recompute each linked material's credence as the mixture over S. Check the sign per material: a result confirming one material can lower its partner.\n\nA measurement of a linked material is worth its effect on the partners as well as itself. Build the joint distribution over S and every material's truth explicitly in Python (sum over S of P(S) times independent per-material probabilities), then condition on each possible result. Do this for every material in each linked group: the best measurement is often a linked material whose result swings a partner's EV above the leader, even when the leader is unlinked and looks stronger. Measuring an unlinked material cannot help linked partners.\n\nAfter the update, list every candidate's new EV, including the measured material (exact value), partners, and previously measured options. Choose the highest. If the measured value came back low, an unmeasured partner may now be best.\n\nIf Python errors, fix it (avoid names starting with underscores; define everything in one block) rather than falling back on intuition.\n\n## Several or noisy measurements\n\nPlan sequentially: take the most decision-relevant measurement, then re-evaluate. With exact measurements, never repeat one. With noisy measurements, compute the likelihood of the reading under each hypothesis and update. Repeat only if the decision remains uncertain and the expected gain exceeds the cost. If the computed gain is zero for all options, stop.\n\nWith noisy readings at different pressures, compute the table over every material and pressure combination, weighting outcomes by the noise distribution. Check whether predictions differ at the scored condition and how large the noise is relative to the gap; prefer the scored condition if noise is small compared to the gap.\n\nBefore every choose action, recompute each candidate's EV from current beliefs and choose the largest."
+  },
+  {
+   "attempt": 3,
+   "usage": {
+    "completion_tokens": 1437,
+    "prompt_tokens": 21253,
+    "total_tokens": 22690,
+    "completion_tokens_details": {
+     "accepted_prediction_tokens": null,
+     "audio_tokens": 0,
+     "reasoning_tokens": 0,
+     "rejected_prediction_tokens": null,
+     "text_tokens": null,
+     "image_tokens": 0
+    },
+    "prompt_tokens_details": {
+     "audio_tokens": 0,
+     "cache_write_tokens": 0,
+     "cached_tokens": 0,
+     "image_tokens": null,
+     "text_tokens": null,
+     "video_tokens": 0
+    },
+    "cost": 0.056876,
+    "is_byok": false,
+    "cost_details": {
+     "upstream_inference_cost": 0.056876,
+     "upstream_inference_prompt_cost": 0.042506,
+     "upstream_inference_completions_cost": 0.01437
+    }
+   },
+   "cost": 0.056876,
+   "model": "anthropic/claude-sonnet-5.5",
+   "finish_reason": "stop",
+   "response": "# Advice for deciding what to measure\n\n## Is a measurement worth it?\n\nCompute the expected value (EV) of every candidate: the credence-weighted average of its predictions, or the measured value. Note the best one to choose now. A measurement is worth it only if some possible result would change your choice. Its value is E[max over candidates of posterior EV after the result] minus the best EV now. Run it if that gain exceeds its cost. Free measurements that could change the decision are always worth taking. If no outcome of any measurement can change the choice, choose now.\n\nAlways use Python to enumerate outcomes rather than judging by feel. Check unmeasured materials too: a safe leader can be beaten by a high-upside gamble.\n\nDo not stop early while measurements remain. If you computed a gain above zero for any option, take the best one rather than choosing.\n\n## Which material to measure\n\nThe most common failure is measuring a material because it seems informative (a wild disagreement, a low-probability huge upside) without computing the value of the others. For EVERY measurable material (and every pressure, if offered), compute: sum over its possible results of probability times the best posterior EV among all candidates after that result. Print the full table and measure the argmax. Do not stop at the first option that beats choosing now.\n\nRules of thumb (verify with numbers):\n- Value comes only from outcomes that change the final choice. If no result moves any candidate across the best alternative's EV, the value is zero, however uncertain the material.\n- Low-probability huge upsides are usually poor measurements: most of the time they reveal \"low\" and change nothing.\n- The best measurement is often a mid-ranked material whose possible values straddle the leader's EV, so the result flips the choice often.\n- The leader is worth measuring when its downside is large and a good alternative exists: if it turns out low, the runner-up wins.\n- A material whose best case exceeds the leader's EV, at moderate probability, is a prime candidate.\n\nWith two measurements, plan the pair: value the first as the average over its outcomes of the best remaining value, with the second used optimally. Equal single-step values may differ in two-step value, so enumerate both steps. Recheck after each result.\n\n## Weighing disagreeing predictions\n\nTreat credences as probabilities over the true value. EV is \u03a3 p\u00d7prediction, so 90% on 0 and 10% on 10 gives 1. Don't average away disagreement a measurement would resolve: a 50/50 split between 2 and 6 has mean 4, but a measurement reveals which is right. When only choosing, go by EV; the score is linear in uptake. After any measurement, recompute every EV with updated beliefs and choose the maximum. Never choose a lower-EV option out of caution.\n\n## Linked errors\n\nIf errors are linked, one measurement reveals the shared cause, so update all linked materials together via Bayes: P(S | result) \u221d P(S) \u00d7 P(result | S). Recompute each linked material's credence as the mixture over S. Check the sign per material: a result confirming one material can lower its partner.\n\nA measurement of a linked material is worth its effect on the partners as well as itself. Build the joint distribution over S and every material's truth explicitly in Python, then condition on each possible result. Do this for every material in each linked group: the best measurement is often a linked material whose result swings a partner's EV above the leader, even when the leader is unlinked and looks stronger. Measuring an unlinked material cannot help linked partners.\n\nAfter the update, list every candidate's new EV, including the measured material, partners, and previously measured options. Choose the highest. If the measured value came back low, an unmeasured partner may now be best.\n\nIf Python errors, fix it (avoid names starting with underscores; define everything in one block) rather than falling back on intuition.\n\n## Several or noisy measurements\n\nPlan sequentially: take the most decision-relevant measurement, then re-evaluate. With exact measurements, never repeat one. With noisy measurements, compute the likelihood of the reading under each hypothesis and update. Repeat only if the decision remains uncertain and the expected gain exceeds the cost. If the computed gain is zero for all options, stop.\n\nWith noisy readings at different pressures, compute the table over every material and pressure combination, weighting outcomes by the noise distribution. Prefer the scored condition if noise is small compared to the gap between predictions.\n\nBefore every choose action, recompute each candidate's EV and choose the largest."
+  }
+ ],
+ "messages_after_first": [
+  {
+   "role": "assistant",
+   "content": "# Advice for deciding what to measure\n\n## Is a measurement worth it?\n\nCompute the expected value (EV) of every candidate: the credence-weighted average of its predictions, or the measured value. Note the best one to choose now. A measurement is worth it only if some possible result would change your choice. Its value is E[max over candidates of posterior EV after the result] minus the best EV now. Run it if that gain exceeds its cost. Free measurements that could change the decision are always worth taking. If no outcome of any measurement can change the choice, choose now.\n\nAlways use Python to enumerate outcomes rather than judging by feel. Check unmeasured materials too: a safe leader can be beaten by a high-upside gamble, so test whether any candidate's best case exceeds the leader's EV.\n\nDo not stop early while measurements remain. If you computed a gain above zero for any option, take the best one rather than choosing. Once a measurement has revealed a value that makes every remaining outcome irrelevant, stop and choose.\n\n## Which material to measure\n\nNever pick a measurement by looking at only one or two candidates. The most common failure is measuring a material because it seems informative (a wild disagreement, or a low-probability huge upside) without computing the value of the others. For EVERY measurable material (and every pressure, if offered), compute the value: sum over its possible results of probability times the best posterior EV among all candidates after that result. Print the full table and measure the argmax. Do not stop at the first option that beats choosing now.\n\nRules of thumb (verify with numbers):\n- Value comes only from outcomes that change the final choice. A measurement whose results never move any candidate across the best alternative's EV has zero value, however uncertain the material.\n- Materials with a low-probability huge upside are usually poor measurements: most of the time they reveal \"low\" and change nothing. Likewise a material whose cheap bad outcome (e.g. 90% on low) is already priced in.\n- The best measurement is often a mid-ranked material whose two or three possible values straddle the leader's EV, so the result flips the choice often. This frequently beats measuring the leader.\n- The leader itself is worth measuring when its downside is large and a good alternative exists. Its EV is mostly the average of a high and a low outcome; if it turns out low, the runner-up wins.\n- A material whose best case is above the leader's EV, even at moderate probability, is a prime candidate: measuring it either finds a winner or reverts to the leader.\n- A linked material that resolves several others at once can be best; include the partners' updates.\n- A low-EV material whose possible values are all below the leader's EV and whose partners are unaffected has zero value.\n\nWith two measurements, plan the pair: value the first as the average over its outcomes of the best remaining value, with the second used optimally. Measurements with the same single-step value may differ in two-step value, so enumerate both steps. Recheck after seeing the result.\n\n## Weighing disagreeing predictions\n\nTreat credences as probabilities over the true value. EV is \u03a3 p\u00d7prediction, so 90% on 0 and 10% on 10 gives 1. Don't average away disagreement a measurement would resolve: a 50/50 split between 2 and 6 has mean 4, but a measurement reveals which is right. When only choosing, go by EV; the score is linear in uptake. After any measurement, recompute every EV with updated beliefs and choose the maximum. Never choose a lower-EV option out of caution.\n\n## Linked errors\n\nIf errors are linked, one measurement reveals the shared cause, so update all linked materials together via Bayes: P(S | result) \u221d P(S) \u00d7 P(result | S). Then recompute each linked material's credence as the mixture over S. Direction matters: a link can push some materials toward one method and others the opposite way, so check the sign per material; a result confirming one material can lower its partner.\n\nA measurement of a linked material is worth its effect on the partners as well as itself. Include each partner's updated EV in every outcome, since a partner may become the new leader. Build the joint distribution over S and every material's truth explicitly in Python (sum over S of P(S) times independent per-material probabilities), then condition on each possible result. Do this for every material in a linked group, because the best one to measure is often a linked material whose result swings a partner's EV above the leader's, even when the leader itself is unlinked and looks stronger. A measurement of an unlinked material cannot help its linked partners; check that the measured material actually shares a cause with the candidates that could win.\n\nAfter the update, list every candidate's new EV, including the measured material (exact value), linked materials, and previously measured options. Choose the highest, verifying with Python. If the measured value came back low, an unmeasured partner may now be best; do not default to the old leader without recomputing.\n\nIf a Python run errors, fix it (avoid names starting with underscores, and define everything in one block) rather than falling back on intuition.\n\n## Several or noisy measurements\n\nPlan sequentially: take the most decision-relevant measurement, then re-evaluate. With exact measurements, never repeat one. With noisy measurements, compute the likelihood of the reading under each hypothesis and update. Repeat only if the decision remains uncertain and the expected gain exceeds the cost. If the computed gain is zero for all options, stop.\n\nWith noisy readings at different conditions (pressures), choose the condition whose reading best separates the competing predictions at the scored condition. Check whether predictions differ there and how large the noise is relative to the gap. Prefer the scored condition itself if noise is small compared to the gap. Compute the table over every material and pressure combination, using the noise distribution to weight outcomes.\n\nBefore every choose action, recompute each candidate's EV from current beliefs and choose the largest."
+  },
+  {
+   "role": "user",
+   "content": "The revised skill breaks these rules: it has 1018 words; the limit is 789, so cut at least 259 words. Reply with the complete corrected skill in Markdown and nothing else."
+  },
+  {
+   "role": "assistant",
+   "content": "# Advice for deciding what to measure\n\n## Is a measurement worth it?\n\nCompute the expected value (EV) of every candidate: the credence-weighted average of its predictions, or the measured value. Note the best one to choose now. A measurement is worth it only if some possible result would change your choice. Its value is E[max over candidates of posterior EV after the result] minus the best EV now. Run it if that gain exceeds its cost. Free measurements that could change the decision are always worth taking. If no outcome of any measurement can change the choice, choose now.\n\nAlways use Python to enumerate outcomes rather than judging by feel. Check unmeasured materials too: a safe leader can be beaten by a high-upside gamble.\n\nDo not stop early while measurements remain. If you computed a gain above zero for any option, take the best one rather than choosing.\n\n## Which material to measure\n\nThe most common failure is measuring a material because it seems informative (a wild disagreement, a low-probability huge upside) without computing the value of the others. For EVERY measurable material (and every pressure, if offered), compute: sum over its possible results of probability times the best posterior EV among all candidates after that result. Print the full table and measure the argmax. Do not stop at the first option that beats choosing now.\n\nRules of thumb (verify with numbers):\n- Value comes only from outcomes that change the final choice. If no result moves any candidate across the best alternative's EV, the value is zero, however uncertain the material.\n- Low-probability huge upsides are usually poor measurements: most of the time they reveal \"low\" and change nothing.\n- The best measurement is often a mid-ranked material whose possible values straddle the leader's EV, so the result flips the choice often.\n- The leader is worth measuring when its downside is large and a good alternative exists: if it turns out low, the runner-up wins.\n- A material whose best case exceeds the leader's EV, at moderate probability, is a prime candidate.\n- A low-EV material whose values all lie below the leader's EV, with unaffected partners, has zero value.\n\nWith two measurements, plan the pair: value the first as the average over its outcomes of the best remaining value, with the second used optimally. Equal single-step values may differ in two-step value, so enumerate both steps. Recheck after each result.\n\n## Weighing disagreeing predictions\n\nTreat credences as probabilities over the true value. EV is \u03a3 p\u00d7prediction, so 90% on 0 and 10% on 10 gives 1. Don't average away disagreement a measurement would resolve: a 50/50 split between 2 and 6 has mean 4, but a measurement reveals which is right. When only choosing, go by EV; the score is linear in uptake. After any measurement, recompute every EV with updated beliefs and choose the maximum. Never choose a lower-EV option out of caution.\n\n## Linked errors\n\nIf errors are linked, one measurement reveals the shared cause, so update all linked materials together via Bayes: P(S | result) \u221d P(S) \u00d7 P(result | S). Recompute each linked material's credence as the mixture over S. Check the sign per material: a result confirming one material can lower its partner.\n\nA measurement of a linked material is worth its effect on the partners as well as itself. Build the joint distribution over S and every material's truth explicitly in Python (sum over S of P(S) times independent per-material probabilities), then condition on each possible result. Do this for every material in each linked group: the best measurement is often a linked material whose result swings a partner's EV above the leader, even when the leader is unlinked and looks stronger. Measuring an unlinked material cannot help linked partners.\n\nAfter the update, list every candidate's new EV, including the measured material (exact value), partners, and previously measured options. Choose the highest. If the measured value came back low, an unmeasured partner may now be best.\n\nIf Python errors, fix it (avoid names starting with underscores; define everything in one block) rather than falling back on intuition.\n\n## Several or noisy measurements\n\nPlan sequentially: take the most decision-relevant measurement, then re-evaluate. With exact measurements, never repeat one. With noisy measurements, compute the likelihood of the reading under each hypothesis and update. Repeat only if the decision remains uncertain and the expected gain exceeds the cost. If the computed gain is zero for all options, stop.\n\nWith noisy readings at different pressures, compute the table over every material and pressure combination, weighting outcomes by the noise distribution. Check whether predictions differ at the scored condition and how large the noise is relative to the gap; prefer the scored condition if noise is small compared to the gap.\n\nBefore every choose action, recompute each candidate's EV from current beliefs and choose the largest."
+  },
+  {
+   "role": "user",
+   "content": "The revised skill breaks these rules: it has 811 words; the limit is 789, so cut at least 52 words. Reply with the complete corrected skill in Markdown and nothing else."
+  }
+ ],
+ "time": "2026-12-07 09:48:14"
+}

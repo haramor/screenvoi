@@ -1,0 +1,21 @@
+# Abstract framing (no chemistry; --framing abstract), v2b, Haiku 5.5, hard200, 3 reps pooled (<cond>_rest merged: tasks rerun after 429-inflated cost_budget stops).
+# roots: logs/runs/llm_v2b/abstract logs/runs/llm_v2b/abstract_rep2 logs/runs/llm_v2b/abstract_rep3
+# bootstrap: 2000 resamples of groups, seed 0; repeats pooled per task (mean)
+
+== claude-haiku-5.5 / eval_hard200
+condition                  reps    n  regret      diff vs none [95% CI]   meas   stop choice fail meas|VOI>0 meas|VOI=0  $/rep
+expert_procedure              3  200   0.282     -0.191 [-0.263,-0.124]  0.118  0.090  0.073    0        90%         0%   0.36
+                               components: meas -0.019 [-0.041,+0.004]  stop -0.111 [-0.150,-0.077]  choice -0.061 [-0.126,-0.001]  fail +0.000 [+0.000,+0.000]
+learned_feedback_r3           3  200   0.236     -0.237 [-0.312,-0.170]  0.159  0.058  0.020    0        93%         0%   0.50
+                               components: meas +0.022 [-0.004,+0.047]  stop -0.144 [-0.185,-0.108]  choice -0.114 [-0.190,-0.052]  fail +0.000 [+0.000,+0.000]
+model_gpt-6.2-sol             3  200   0.293     -0.180 [-0.253,-0.109]  0.160  0.086  0.047    0        90%         0%   0.32
+                               components: meas +0.023 [+0.001,+0.046]  stop -0.116 [-0.155,-0.081]  choice -0.088 [-0.158,-0.022]  fail +0.000 [+0.000,+0.000]
+none                          3  200   0.473                             0.137  0.201  0.134    0        78%         0%   0.24
+placebo                       3  200   0.385     -0.088 [-0.151,-0.032]  0.139  0.156  0.089    0        82%         0%   0.30
+                               components: meas +0.002 [-0.017,+0.021]  stop -0.045 [-0.079,-0.011]  choice -0.045 [-0.104,+0.004]  fail +0.000 [+0.000,+0.000]
+-- diff vs none by hard_kind (normalized within the subset)
+condition                        linked_choice (n=37)        linked_first (n=63)     lookahead_first (n=84)      lookahead_stop (n=16)
+expert_procedure               -0.361 [-0.559,-0.180]     -0.079 [-0.203,+0.050]     -0.194 [-0.256,-0.134]     -0.197 [-0.342,-0.080]
+learned_feedback_r3            -0.443 [-0.706,-0.204]     -0.126 [-0.208,-0.047]     -0.213 [-0.278,-0.151]     -0.268 [-0.461,-0.112]
+model_gpt-6.2-sol              -0.382 [-0.610,-0.165]     -0.066 [-0.180,+0.056]     -0.177 [-0.234,-0.127]     -0.098 [-0.192,-0.019]
+placebo                        -0.192 [-0.395,-0.005]     -0.015 [-0.107,+0.070]     -0.102 [-0.153,-0.052]     -0.032 [-0.117,+0.038]

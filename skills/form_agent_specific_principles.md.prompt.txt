@@ -1,0 +1,47 @@
+We are studying whether a skill helps an AI agent because of what it says (its content) or how it says it (explicit steps versus stated principles). You will rewrite one skill so that its form changes and its content stays exactly the same.
+
+The skill is given to an AI agent that must recommend one porous material for capturing CO2. For each candidate material it is told either a measured value or the disagreeing predictions of two or three computational methods with its credence in each; sometimes one modelling error is shared by several materials. Before choosing it may run a few measurements (sometimes free, sometimes costly, sometimes noisy). The skill is shown to the agent as text before the task.
+
+Rewrite the skill so that it states only principles: what is true, what matters and why. Remove every ordered action and procedure. Specifically:
+- no imperatives telling the agent what to do or when ("write down", "list", "compute", "recompute", "decide", "measure the one ...", "choose now", "plan ahead", "use ..."), no "before acting / then / after each result" sequences, no step lists, no numbered or bulleted procedures;
+- no instruction to use the Python tool or calculator, and do not mention the tool. The point of that sentence may be kept only as a principle such as "these sums are easy to get wrong by hand".
+Phrase each point as a statement of fact or a criterion, for example "A measurement is worth running only if some possible result would change which material is the best choice" instead of "Measure only if ...", or "The material with the widest disagreement is not, by default, the most valuable one to measure" instead of "Do not measure the material with the widest disagreement by default".
+
+Rules:
+1. Keep EVERY piece of content: every claim, criterion, exception and warning, and every definition, including that the stated credences are calibrated probabilities, that a material's expected uptake is the sum of probability times prediction (the credence-weighted average of its predictions), what the value of a candidate measurement is (the expected uptake of the material one would choose after each possible result, weighted by the probabilities of the results), how a result on one linked material changes P(S) by Bayes' rule and with it every linked material's probabilities and expected uptake, that two shared unknowns S1 and S2 are independent, and that an episode must end with a choice (the choose call) before time or replies run out.
+2. Add NO new advice and do not change the meaning of any point.
+3. Keep the title line and the five section headings exactly as they are (same text, same order). No other headings. Each point stays in the section where it is now. Plain paragraphs only.
+4. Length: about the same as the source (495 words including headings); stay within 10% of that.
+
+An earlier rewrite was checked and had these problems; avoid them:
+- Keep 'these sums are easy to get wrong by hand' in the last section (Several or noisy measurements), where the source's calculator sentence is; an earlier rewrite moved it to Linked errors.
+- Is a measurement worth it?: keep, as a principle, that each material's current expected uptake and the material that would be chosen right now are the baseline against which any measurement is judged (the source's 'before acting, write down ...'); an earlier rewrite dropped this.
+- Remaining procedural wording in an earlier rewrite, to be restated as facts or criteria: 'the right course is to choose immediately' (e.g. 'there is then nothing to gain by delaying the choice'); 'An episode must end with a choice, made through the choose call, before time or replies run out' (state what is true: only a material chosen through the choose call before time or replies run out is scored); 'After each result, P(S) is updated by Bayes' rule ...' (state that each result on a linked material changes P(S) by Bayes' rule and through it every linked material's probabilities and expected uptake, so a choice based on the measured material alone is wrong); 'measuring should stop as soon as ...' (e.g. 'further measurement has no value once ...').
+- Several or noisy measurements: an earlier rewrite turned 'After every result, recompute expected uptakes' into 'expected uptakes change', which is false when a result leaves them unchanged. Keep the point as a principle: the expected uptakes that matter for choosing and for stopping are the ones that take every result so far into account.
+- Linked errors: keep that the updated linked probabilities and expected uptakes are what the choice should rest on.
+
+Reply with the rewritten skill in Markdown and nothing else.
+
+=== SOURCE SKILL ===
+# Rules for deciding what to measure
+
+## Is a measurement worth it?
+
+Before acting, write down each material's expected uptake (credence-weighted average of its predictions) and the material you would choose right now. A measurement is worth running only if some possible result would make you choose a different material. If no result can change your choice, do not measure, even if it is free: choose now. If some result can change your choice and measurements are free and exact, always take the measurement; skipping a free measurement that could change your decision is the most common mistake. With costs, measure only if the expected improvement in the chosen material's uptake is larger than the cost. Always end the episode by calling choose before your time or replies run out.
+
+## Which material to measure
+
+Do not measure the material with the widest disagreement by default, and do not measure a material only because its best case is high. For each candidate measurement, list its possible results and their probabilities, decide which material you would choose after each result, and compute the expected uptake of that choice. Measure the one with the highest expected uptake after measuring. Usually that is a material whose plausible values straddle the current best expected value. Known materials never need measuring.
+
+## Weighing disagreeing predictions
+
+The stated credences are calibrated: use them as probabilities. A material's value for choosing is its expected uptake, the sum of probability times prediction. Do not pick the most likely prediction, the highest possible value, or the method you consider more reputable; the score rewards expected uptake. Compare materials only by expected uptake when choosing, and by their full range of outcomes when deciding what to measure.
+
+## Linked errors
+
+When the task states a shared unknown S linking several materials, their outcomes are not independent. A measurement of one linked material changes the probability of S, which changes every other member's probabilities. After each result, recompute P(S) by Bayes' rule, then recompute every linked material's probabilities and expected uptake before choosing; do not update only the measured material. When choosing what to measure, a linked material can be worth measuring for what it reveals about the others, even if you would never choose it. If there are two shared unknowns (S1, S2), they are independent of each other.
+
+## Several or noisy measurements
+
+With more than one measurement, plan ahead: the best first measurement is the one that leads to the best final choice after all remaining measurements, which is not always the best single measurement. Two measurements can be worth their cost even when one alone is not. With noisy measurements, a reading only shifts probabilities; measuring the same material again can be the right move when it is still decisive. After every result, recompute expected uptakes and stop as soon as no remaining measurement can change your choice or none is worth its cost. Use the Python calculator for these sums.
+=== END SOURCE SKILL ===

@@ -1,0 +1,111 @@
+model,skill,table_entry,coverage_snapshot_runs,status
+glm-5.4,placebo,$+0.039$,1,Included numerical result
+qwen3-8b,placebo,$-0.935$,1,Included numerical result
+qwen3-14b,placebo,$-0.034$,1,Included numerical result
+qwen4-35b-a3b,placebo,$-0.080$,1,Included numerical result
+claude-haiku-5.5,placebo,$-0.084$,6,Included numerical result
+kimi-k3.1-pro,placebo,$+0.028$,1,Included numerical result
+claude-sonnet-5.5,placebo,$-0.001$,1,Included numerical result
+deepseek-v4.1-flash-1017,placebo,$-0.081$,1,Included numerical result
+gpt-6-luna,placebo,$-0.033$,1,Included numerical result
+gpt-6.2-sol,placebo,$-0.070$,0,Included numerical result
+glm-5.4,textbook,$-0.055$,1,Included numerical result
+qwen3-8b,textbook,$-0.684$,1,Included numerical result
+qwen3-14b,textbook,$+3.430$,1,Included numerical result
+qwen4-35b-a3b,textbook,$+0.132$,1,Included numerical result
+claude-haiku-5.5,textbook,$-0.119$,6,Included numerical result
+kimi-k3.1-pro,textbook,$+0.105$,1,Included numerical result
+claude-sonnet-5.5,textbook,$-0.036$,1,Included numerical result
+deepseek-v4.1-flash-1017,textbook,$-0.147$,1,Included numerical result
+gpt-6-luna,textbook,$-0.059$,1,Included numerical result
+gpt-6.2-sol,textbook,$-0.060$,0,Included numerical result
+glm-5.4,researcher,$+0.196$,1,Included numerical result
+qwen3-8b,researcher,$-0.992$,1,Included numerical result
+qwen3-14b,researcher,$-0.121$,1,Included numerical result
+qwen4-35b-a3b,researcher,$-0.043$,3,Included numerical result
+claude-haiku-5.5,researcher,$-0.052$,4,Included numerical result
+kimi-k3.1-pro,researcher,$-0.007$,3,Included numerical result
+claude-sonnet-5.5,researcher,$-0.000$,3,Included numerical result
+deepseek-v4.1-flash-1017,researcher,$-0.067$,3,Included numerical result
+gpt-6-luna,researcher,$+0.007$,3,Included numerical result
+gpt-6.2-sol,researcher,$-0.066$,0,Included numerical result
+glm-5.4,model_gpt-6.2-sol,$-0.167$,1,Included numerical result
+qwen3-8b,model_gpt-6.2-sol,$+0.101$,1,Included numerical result
+qwen3-14b,model_gpt-6.2-sol,$-0.255$,1,Included numerical result
+qwen4-35b-a3b,model_gpt-6.2-sol,$-0.134$,1,Included numerical result
+claude-haiku-5.5,model_gpt-6.2-sol,$-0.300$,6,Included numerical result
+kimi-k3.1-pro,model_gpt-6.2-sol,$-0.088$,1,Included numerical result
+claude-sonnet-5.5,model_gpt-6.2-sol,$-0.069$,1,Included numerical result
+deepseek-v4.1-flash-1017,model_gpt-6.2-sol,$-0.121$,1,Included numerical result
+gpt-6-luna,model_gpt-6.2-sol,$-0.018$,1,Included numerical result
+gpt-6.2-sol,model_gpt-6.2-sol,--,0,No full-roster result located
+glm-5.4,model_claude-sonnet-5.5,$-0.139$,1,Included numerical result
+qwen3-8b,model_claude-sonnet-5.5,$-0.876$,1,Included numerical result
+qwen3-14b,model_claude-sonnet-5.5,$+3.272$,1,Included numerical result
+qwen4-35b-a3b,model_claude-sonnet-5.5,$-0.142$,1,Included numerical result
+claude-haiku-5.5,model_claude-sonnet-5.5,$-0.181$,6,Included numerical result
+kimi-k3.1-pro,model_claude-sonnet-5.5,$-0.018$,1,Included numerical result
+claude-sonnet-5.5,model_claude-sonnet-5.5,$-0.046$,1,Included numerical result
+deepseek-v4.1-flash-1017,model_claude-sonnet-5.5,$-0.069$,1,Included numerical result
+gpt-6-luna,model_claude-sonnet-5.5,$+0.037$,1,Included numerical result
+gpt-6.2-sol,model_claude-sonnet-5.5,--,0,No full-roster result located
+glm-5.4,model_gemini-4-hydrogen,$-0.085$,1,Included numerical result
+qwen3-8b,model_gemini-4-hydrogen,$-0.255$,1,Included numerical result
+qwen3-14b,model_gemini-4-hydrogen,$-0.183$,1,Included numerical result
+qwen4-35b-a3b,model_gemini-4-hydrogen,$-0.215$,1,Included numerical result
+claude-haiku-5.5,model_gemini-4-hydrogen,$-0.163$,6,Included numerical result
+kimi-k3.1-pro,model_gemini-4-hydrogen,$-0.079$,1,Included numerical result
+claude-sonnet-5.5,model_gemini-4-hydrogen,$-0.077$,1,Included numerical result
+deepseek-v4.1-flash-1017,model_gemini-4-hydrogen,$-0.169$,1,Included numerical result
+gpt-6-luna,model_gemini-4-hydrogen,$-0.040$,1,Included numerical result
+gpt-6.2-sol,model_gemini-4-hydrogen,--,0,No full-roster result located
+glm-5.4,agent_specific,$+0.076$,1,Included numerical result
+qwen3-8b,agent_specific,$-0.787$,1,Included numerical result
+qwen3-14b,agent_specific,$+3.113$,1,Included numerical result
+qwen4-35b-a3b,agent_specific,$-0.061$,1,Included numerical result
+claude-haiku-5.5,agent_specific,$-0.271$,6,Included numerical result
+kimi-k3.1-pro,agent_specific,$-0.139$,1,Included numerical result
+claude-sonnet-5.5,agent_specific,$-0.032$,1,Included numerical result
+deepseek-v4.1-flash-1017,agent_specific,$-0.078$,1,Included numerical result
+gpt-6-luna,agent_specific,$-0.017$,1,Included numerical result
+gpt-6.2-sol,agent_specific,$-0.073$,0,Included numerical result
+glm-5.4,expert_procedure,$-0.002$,1,Included numerical result
+qwen3-8b,expert_procedure,$-0.727$,1,Included numerical result
+qwen3-14b,expert_procedure,$-0.163$,1,Included numerical result
+qwen4-35b-a3b,expert_procedure,$+0.160$,1,Included numerical result
+claude-haiku-5.5,expert_procedure,$-0.205$,6,Included numerical result
+kimi-k3.1-pro,expert_procedure,$-0.334$,1,Included numerical result
+claude-sonnet-5.5,expert_procedure,$-0.198$,1,Included numerical result
+deepseek-v4.1-flash-1017,expert_procedure,$-0.190$,1,Included numerical result
+gpt-6-luna,expert_procedure,$-0.121$,1,Included numerical result
+gpt-6.2-sol,expert_procedure,$+0.086$,0,Included numerical result
+glm-5.4,learned_feedback_r3,$+0.029$,1,Included numerical result
+qwen3-8b,learned_feedback_r3,$-1.185$,1,Included numerical result
+qwen3-14b,learned_feedback_r3,$-0.291$,1,Included numerical result
+qwen4-35b-a3b,learned_feedback_r3,$-0.156$,1,Included numerical result
+claude-haiku-5.5,learned_feedback_r3,$-0.340$,5,Included numerical result
+kimi-k3.1-pro,learned_feedback_r3,$-0.186$,1,Included numerical result
+claude-sonnet-5.5,learned_feedback_r3,$-0.067$,1,Included numerical result
+deepseek-v4.1-flash-1017,learned_feedback_r3,$-0.162$,1,Included numerical result
+gpt-6-luna,learned_feedback_r3,$-0.047$,1,Included numerical result
+gpt-6.2-sol,learned_feedback_r3,$+0.028$,0,Included numerical result
+glm-5.4,learned_nofeedback_r3,$+0.020$,1,Included numerical result
+qwen3-8b,learned_nofeedback_r3,partial,0,"Partial run, no full-roster score"
+qwen3-14b,learned_nofeedback_r3,--,0,No full-roster result located
+qwen4-35b-a3b,learned_nofeedback_r3,$-0.129$,1,Included numerical result
+claude-haiku-5.5,learned_nofeedback_r3,$-0.274$,2,Included numerical result
+kimi-k3.1-pro,learned_nofeedback_r3,$-0.094$,1,Included numerical result
+claude-sonnet-5.5,learned_nofeedback_r3,$-0.061$,1,Included numerical result
+deepseek-v4.1-flash-1017,learned_nofeedback_r3,$-0.124$,1,Included numerical result
+gpt-6-luna,learned_nofeedback_r3,$-0.009$,1,Included numerical result
+gpt-6.2-sol,learned_nofeedback_r3,--,0,No full-roster result located
+glm-5.4,learned_tasksonly_r3,$-0.077$,1,Included numerical result
+qwen3-8b,learned_tasksonly_r3,--,0,No full-roster result located
+qwen3-14b,learned_tasksonly_r3,--,0,No full-roster result located
+qwen4-35b-a3b,learned_tasksonly_r3,--,0,No full-roster result located
+claude-haiku-5.5,learned_tasksonly_r3,$-0.314$,1,Included numerical result
+kimi-k3.1-pro,learned_tasksonly_r3,$-0.158$,1,Included numerical result
+claude-sonnet-5.5,learned_tasksonly_r3,$-0.002$,1,Included numerical result
+deepseek-v4.1-flash-1017,learned_tasksonly_r3,--,0,No full-roster result located
+gpt-6-luna,learned_tasksonly_r3,--,0,No full-roster result located
+gpt-6.2-sol,learned_tasksonly_r3,--,0,No full-roster result located
