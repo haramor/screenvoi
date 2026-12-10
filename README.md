@@ -5,6 +5,8 @@ Code, data, agent logs and paper source for
 > **Would Another Measurement Change the Decision? Providing a Value-of-Information Solver Improves LLM
 > Measurement Decisions.** Hara Moraitaki and Sarah Pan, MIT.
 
+Final project for MIT 6.S951 AI for Science: Generative AI for Scientific Discovery.
+
 ## Overview
 
 ScreenVOI is a benchmark of measurement decisions in CO2-capture materials screening. Each task gives an agent up
@@ -140,7 +142,7 @@ python -m pytest -q tests
 # score reference policies on the hard tasks (no API key)
 python -m voi_bench.baselines data/eval_hard200.jsonl.gz
 
-# run an LLM agent with a skill (needs an API key and costs money)
+# run an LLM agent with a skill (needs an API key for the model provider)
 python -m voi_bench.run --provider openai --model anthropic/claude-haiku-5.5 \
   --tasks data/eval_hard200.jsonl.gz --skill skills/blind/expert_procedure/skill.md \
   --out runs/haiku/expert_procedure/eval_hard200.jsonl
@@ -152,7 +154,7 @@ make logs && make results          # or: python analysis/reproduce.py --figures 
 
 The agent runs in the paper used OpenRouter (`OPENAI_BASE_URL=https://openrouter.ai/api/v1`) through
 `scripts/openrouter_run.sh`; run settings are recorded in each episode's `model_settings`. The distillation
-experiment needs Tinker access and costs money; its steps are `scripts/distill/make_data.py`, `train_opd.py` (one
+experiment runs on Tinker and needs a Tinker account; its steps are `scripts/distill/make_data.py`, `train_opd.py` (one
 config per arm in `configs/distill/`), `run_eval.py` and `collect_results.py`.
 
 ## Code for each figure and table
